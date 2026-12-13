@@ -45,23 +45,25 @@ td:before{display:block;content:attr(data-name);font-size:11px;color:#526965}
 td[data-name="Practice date"]{font-size:12px;white-space:nowrap}
 @media(max-width:760px){td[data-name="Practice date"]{grid-column:span 2}}
 #clearRecent{flex:0 0 auto;background:transparent;color:#963628;border-color:#cd998e}
-#meta{background:#eff5f2;border-radius:10px;padding:12px}#meta .picks{margin:5px 0 9px}#meta button{font-size:13px;min-height:34px}#person{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}#clock{color:#13544f;font-size:14px}#timerTools{display:flex;flex-wrap:wrap;gap:8px}#timerTools button{padding:6px 12px}#meta button:disabled[aria-pressed=true]{opacity:1}#meta p{font-size:13px;margin:4px 0}#meta [hidden]{display:none}
+#meta{background:#eff5f2;border-radius:10px;padding:12px}#meta .picks{margin:5px 0 9px}#meta button{font-size:13px;min-height:34px}#person{width:100%;font-size:16px}#q{overflow-wrap:anywhere;min-width:0}#clearChoice{padding:3px 10px;min-height:32px;background:white;color:#13544f}#probe{padding:10px;background:#eff5f2;border-radius:10px}#meta p{font-size:13px;margin:4px 0}#meta [hidden]{display:none}
 </style><body><header><b>UTKARSH RAI</b><a href="index.html" style="color:#145c53;font-size:15px;font-weight:600">Open calculator →</a></header>
 <h1>Practice log</h1><small>PRIVATE · LOCAL BROWSER ONLY</small>
-<details><summary>Practice instructions</summary><p>Log each decision immediately after solving, before checking solutions. A set may span several sittings. Use the optional timer for a question and reset it if interrupted.</p><p>Record any number of questions. Mark attempts in Recent after checking your answers. Skips need only a subject and count as zero marks. Export CSV starts a fresh list and keeps the last export available for download.</p></details>
+<details><summary>Practice instructions</summary><p>Log each decision immediately after solving, before checking solutions. A set may span several sittings. To compare two answers, lock your first choice before continuing. Add saves the final choice.</p><p>Record any number of questions. Mark attempts in Recent after checking your answers. Skips can have a blank choice and count as zero marks. Export CSV starts a fresh list and keeps the last export available for download.</p></details>
 <p id="status"></p>
 <form id="form" class="card">
 <div class="entry">
 <div class="row"><h2 id="q" aria-live="polite"></h2><div id="dateBar"><label for="practice">Practice date</label><input type="date" id="practice" required><button type="button" id="today">Today</button></div></div>
-<div id="meta"><b>Participant · one per export</b><div id="person" class="picks"></div>
-<p>Timing is optional. For today’s practice, choose a subject and start before solving. Export before changing participant.</p><div id="timerTools"><button id="start" type="button">Start question</button><button id="lock" type="button">Lock checkpoint</button><button id="cancelTimer" type="button">Reset timer</button></div><output id="clock" aria-live="polite"></output></div>
+<div id="meta"><label for="person">Participant ID</label><input id="person" type="text" autocomplete="off" spellcheck="false" maxlength="32" placeholder="Enter an alias, e.g. Cedar7" aria-describedby="hint">
+<p id="hint">Use a private alias or leave blank for Solo. Export before switching participants.</p></div>
 <div><b>Subject</b><div class="picks" role="group" aria-label="Subject" id="subject"></div></div>
-<div><b>Best choice</b><div class="picks" role="group" aria-label="Best choice" id="answer"></div></div>
+<div><div class="row"><b>Best choice</b><button type="button" id="clearChoice" aria-label="Clear best choice">Clear</button></div><div class="picks" role="group" aria-label="Best choice" id="answer"></div></div>
 <div><label for="conf">Confidence · <output id="pct">—</output></label>
 <div class="picks"><input id="conf" type="range" min="0" max="100" step="20" value="60"><button id="guess" type="button" title="Blind guess among four choices">25%</button></div></div>
 <div><b>Decision</b><div class="picks" role="group" aria-label="Decision" id="decision"></div></div>
 <div><b>Marked for review?</b><div id="review" class="picks"></div></div>
-<div id="probe" hidden><b>At the checkpoint, do you know the next step?</b><div class="picks" id="nextStep"></div><label>Estimated chance of a correct answer after another minute (%) <input id="future" type="number" min="0" max="100" step="1" placeholder="Optional"></label></div>
+<details id="probe"><summary>Compare first and final choices (optional)</summary><b>At the checkpoint, do you know the next step?</b><div class="picks" id="nextStep"></div><label>Estimated chance of a correct answer after another minute (%) <input id="future" type="number" min="0" max="100" step="1" placeholder="Optional"></label>
+<button type="button" id="lock">Lock checkpoint</button> <button type="button" id="resetPoint" hidden>Discard checkpoint</button>
+<p id="point" aria-live="polite"></p></details>
 <button id="add" disabled>Add +</button></div></form>
 <div class="row"><button id="undo">Undo last entry</button><button id="csv">Export CSV</button></div>
 <div class="row"><h2>Recent</h2><button type="button" id="clearRecent">Clear Recent</button></div><p id="progress" hidden aria-live="polite"></p>
@@ -84,23 +86,28 @@ practice.oninput=()=>{
 }
 $('today').onclick=()=>{practice.value=todayLocal();delete s.practiceDate;saveState();sync()}
 const subjects=['Maths','Physics','Chemistry']
-let answer='',decision='',confidence=null,flag='Unknown',started=null,locked=null
+let answer='',decision='',confidence=null,flag='Unknown',locked=null
 let nextStep=''
-options('nextStep',['Yes','No','Unsure'],v=>{if(!locked)nextStep=v})
-function resetProbe(){nextStep='';$('future').value=''}
-resetProbe()
-function elapsed(){return Math.round((performance.now()-started.tick)/100)/10}
-function clock(){
- $('clock').textContent=started?(locked?'Checkpoint saved at '+locked.sec+'s · ':'')+elapsed()+'s elapsed':''
+const person=$('person')
+person.value=s.person||''
+function validPerson(){return !person.value.trim()||/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,31}$/u.test(person.value.trim())}
+person.oninput=()=>{
+ if(s.rows.length||locked){person.value=s.person||'';return}
+ s.person=validPerson()?person.value.trim():''
+ saveState();sync()
 }
-function resetTimer(){started=null;locked=null;resetProbe();clock();sync()}
-$('start').onclick=()=>{started={tick:performance.now(),utc:new Date().toISOString()};sync();clock()}
-$('lock').onclick=()=>{if(started&&!locked&&answer&&confidence!==null&&decision){const future=$('future').value
+options('nextStep',['Yes','No','Unsure'],v=>{if(!locked)nextStep=v})
+function resetProbe(){locked=null;nextStep='';$('future').value='';$('probe').open=false}
+resetProbe()
+$('lock').onclick=()=>{
+ if($('lock').disabled)return
+ const future=$('future').value
  if(future!==''&&(!Number.isInteger(+future)||+future<0||+future>100))return alert('Use a whole percentage from 0 to 100.')
- locked={nextStep,future,utc:new Date().toISOString(),sec:elapsed(),a:answer,p:confidence,d:decision};sync();clock()}}
-$('cancelTimer').onclick=()=>{if(confirm('Discard this timer and checkpoint?'))resetTimer()}
-if(typeof setInterval==='function')setInterval(()=>{if(started)clock()},500)
-options('person',['Solo',...Array.from({length:8},(_,i)=>'p0'+(i+1))],v=>{s.person=v;saveState()})
+ locked={nextStep,future,utc:new Date().toISOString(),a:answer,p:confidence,d:decision}
+ sync()
+}
+$('resetPoint').onclick=()=>{resetProbe();sync()}
+$('clearChoice').onclick=()=>{answer='';sync()}
 options('review',['No','Yes','Unknown'],v=>flag=v)
 function options(id,values,choose){
  for(const value of values){
@@ -111,24 +118,27 @@ function options(id,values,choose){
  }
 }
 function sync(){
- for(const id of ['undo','clearRecent','csv'])$(id).disabled=!!started||!s.rows.length
- for(const [id,value] of [['person',s.person||'Solo'],['nextStep',nextStep],['review',flag],['subject',s.subject],['answer',answer],['decision',decision]]){
+ for(const id of ['undo','clearRecent','csv'])$(id).disabled=!s.rows.length
+ for(const [id,value] of [['nextStep',nextStep],['review',flag],['subject',s.subject],['answer',answer],['decision',decision]]){
   for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value))
  }
  $('pct').textContent=confidence===null?'Choose':confidence+'%'
  $('guess').setAttribute('aria-pressed',String(confidence===25))
  $('conf').style.opacity=confidence===null||confidence===25?'0.45':'1'
- for(const b of $('person').children)b.disabled=!!s.rows.length||!!started
- for(const b of $('subject').children)b.disabled=!!started
- $('probe').hidden=!started||!!locked
- practice.disabled=$('today').disabled=!!started
- $('start').disabled=!!started||!s.subject||practice.value!==todayLocal()
- $('cancelTimer').disabled=!started
- $('lock').disabled=!started||!!locked||!answer||confidence===null||!decision
- $('add').disabled=!(practice.value&&s.subject&&(decision==='Skip'||(answer&&decision==='Attempt'&&confidence!==null)))
+ person.disabled=!!s.rows.length||!!locked
+ $('hint').textContent=!validPerson()?'Start with a letter or number. Use only letters, numbers, spaces, hyphens or underscores.':locked?'Add the entry or discard the checkpoint to unlock it.':person.disabled?'One participant per batch. Export or clear the batch to switch.':'Use a private alias or leave blank for Solo. Export before switching participants.'
+ $('q').textContent=label(s.rows.length)+' · '+(s.person||'Solo')
+ $('clearChoice').disabled=!answer
+ for(const b of $('subject').children)b.disabled=!!locked
+ for(const b of $('nextStep').children)b.disabled=!!locked
+ practice.disabled=$('today').disabled=$('future').disabled=!!locked
+ $('resetPoint').hidden=!locked
+ $('lock').disabled=!!locked||!validPerson()||!practice.value||!s.subject||!answer||confidence===null||!decision
+ $('point').textContent=locked?'Saved '+locked.a+' · '+locked.p+'% · '+locked.d+'. Update the final choice above, then press Add.':'Choose a subject, answer, confidence and decision to save your first choice.'
+ $('add').disabled=!(validPerson()&&practice.value&&s.subject&&(decision==='Skip'||(answer&&decision==='Attempt'&&confidence!==null)))
 }
 function clearChoices(){
- started=null;locked=null;flag='Unknown';clock();answer='';decision='';confidence=null;$('conf').value=60
+ resetProbe();flag='Unknown';answer='';decision='';confidence=null;$('conf').value=60
 }
 function saveState(){
  try{localStorage.setItem(nameKey,JSON.stringify(s));$('status').textContent=s.rows.length+ ' recorded · Saved in this browser'}
@@ -184,8 +194,6 @@ function keyAt(i){return s.rows[i].d==='Skip'?'':s.key[i]||''}
 function render(){
  const r=s.rows,n=r.length
  saveState();sync()
- $('q').textContent=label(n)+' · '+(s.person||'Solo')
- $('clearRecent').disabled=$('undo').disabled=$('csv').disabled=!!started||!n
  $('score').hidden=!r.some(x=>x.d==='Attempt'||x.a||x.locked)
  $('results').hidden=$('resultHead').hidden=!n
  $('again').hidden=!last
@@ -199,7 +207,7 @@ $('form').onsubmit=e=>{
  if($('add').disabled)return
  const time=new Date().toISOString()
  if(!s.source)s.source='Set '+time
- s.rows.push({person:s.person||'Solo',origin:started?"Timed":"Unknown",flag,started:started?.utc,seconds:started?elapsed():null,locked,time,practiceDate:practice.value,subject:s.subject,a:answer,p:confidence,d:decision})
+ s.rows.push({person:s.person||'Solo',origin:"Unknown",flag,locked,time,practiceDate:practice.value,subject:s.subject,a:answer,p:confidence,d:decision})
  clearChoices();render()
 }
 $('undo').onclick=()=>{
@@ -235,6 +243,7 @@ $('clearRecent').onclick=()=>{
 }
 $('csv').onclick=()=>{
  if(!s.rows.length)return
+ if(locked&&!confirm('Export saved rows and discard the unfinished checkpoint?'))return
  const batch={file:'pilot-'+(s.person||'Solo')+'-'+Date.now()+'.csv',text:csvText()}
  save(batch.file,batch.text)
  last=batch
