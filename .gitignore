@@ -1,6 +1,9 @@
-*.csv
+/*.csv
 *.zip
 *.numbers
 pilot-report*.txt
 .DS_Store
 .env*
+__pycache__/
+!research/tables/*.csv
+!research/baseline_repro/*.csv

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, aggregate calibration tables, or research manuscript, please cite it using this metadata."
+title: "The Value of Another Minute: Confidence Calibration, Scoring Rules, and a Proposed Test of Extra Time"
+authors:
+  - family-names: "Rai"
+    given-names: "Utkarsh"
+date-released: "2026-12-14"
+repository-code: "https://github.com/rrai037225-art/the-value-of-another-minute"
+url: "https://utkarsh0372.substack.com/p/would-you-spend-another-minute-on"
+keywords:
+  - "decision-making under uncertainty"
+  - "probability calibration"
+  - "empirical bayes"
+  - "isotonic regression"
+  - "metacognition"
+  - "optimal stopping"
