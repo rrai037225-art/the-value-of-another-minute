@@ -1,0 +1,249 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Attempt or Skip? · Utkarsh Rai</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5vw 60px;max-width:1080px;background:#f7f6ef;color:#122d32;font:17px/1.55 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:22px 0;border-bottom:1px solid #bdc9c6}footer{margin-top:40px;border-top:1px solid #bdc9c6;border-bottom:none}small,b,button,label{font-size:14px}small{font-family:monospace;letter-spacing:.05em}h1,h2{font:normal clamp(44px,7vw,84px)/1 Georgia;letter-spacing:-.04em;margin:24px 0}h2{font-size:32px}p{max-width:700px}section{padding:24px 0}.card{background:white;border-radius:16px;padding:clamp(16px,3vw,32px);border:1px solid #d6dfdc;margin:18px 0}.ink{background:#103d40;color:white}input,select,button{font:inherit;border:1px solid #abbbba;border-radius:8px;padding:10px;max-width:100%}button{background:#13544f;color:white;cursor:pointer;font-size:15px}button:disabled{opacity:.4;cursor:default}input[type=range]{width:100%;padding:0;accent-color:#c1ed82}strong{color:#096558}.ink strong{color:#d7fb9f;font:36px Georgia}.track{height:14px;border-radius:9px;background:linear-gradient(to right,#eeac77 20%,#c1ed82 20%);position:relative;margin:18px 0}.track i{position:absolute;height:30px;top:-8px;width:4px;background:white;border:1px solid #284749}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #d6dfdc;padding:9px 4px;font-size:14px}pre{white-space:pre-wrap;font:15px/1.6 monospace}a{color:inherit}label{display:block}label input,label select{display:block;margin:5px 0}summary{cursor:pointer}
+
+body{max-width:800px;padding-inline:clamp(9px,3vw,32px);font-size:clamp(14px,2vw,17px)}
+header{padding:clamp(8px,2vh,20px) 0}
+h1{font-size:clamp(32px,6vw,52px);margin:clamp(8px,2vh,18px) 0}
+details{margin:6px 0;font-size:14px;color:#355957}
+#status{margin:6px 0;font-size:14px}
+#form{padding:clamp(12px,2.5vmin,26px);margin:12px 0}
+.entry{display:flex;flex-direction:column;align-items:stretch;gap:clamp(9px,1.85vh,20px)}
+.picks{display:flex;align-items:center;gap:clamp(4px,1vw,10px)}
+.entry button{min-height:clamp(38px,5.7vh,50px);padding:4px;font-size:clamp(13px,2.2vw,16px)}
+.entry label,.entry b{font-size:clamp(13px,2vw,15px);margin-bottom:4px;display:block}
+.picks button{flex:1 1 0;min-width:0;overflow-wrap:anywhere;background:#f6f8f5;color:#103d40;border-color:#c3d1ce}
+.picks button[aria-pressed=true]{background:#103d40;color:white}
+#q{font:clamp(22px,3vh,30px)/1 Georgia;margin:0}
+#add{background:#d0f599;border-color:#add677;color:#103d40;font-weight:700}
+#conf{flex:1;min-width:0;width:auto;accent-color:#12645c;cursor:pointer;height:34px}
+#pct{color:#0e6455;font-weight:bold}
+#guess{flex:0 0 22%;max-width:100px}
+.row button{flex:1 1 auto;font-size:clamp(13px,2vw,15px)}
+.scroll{overflow:auto}
+@media(max-width:760px){
+.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+thead{display:none}
+tbody,tr{display:block}
+tr{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0;border-bottom:1px solid #bdc9c6}
+td{display:block;border:none;min-width:0;overflow-wrap:anywhere}
+td:before{display:block;content:attr(data-name);font-size:11px;color:#526965}
+}
+
+.grade{display:flex;gap:5px}
+.grade button{background:white;color:#244448;font-size:13px;padding:8px}
+.grade button[aria-pressed=true]{background:#12604d;color:white}
+.grade button.wrong[aria-pressed=true]{background:#a13830}
+@media(max-width:760px){
+.result{grid-column:1/-1}
+.grade button{flex:1}
+}
+#dateBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#dateBar label{margin:0}
+#practice{padding:7px;font-size:14px;color:inherit;min-width:0}
+#dateBar button{min-height:36px;padding:0 10px}
+td[data-name="Practice date"]{font-size:12px;white-space:nowrap}
+@media(max-width:760px){td[data-name="Practice date"]{grid-column:span 2}}
+#clearRecent{flex:0 0 auto;background:transparent;color:#963628;border-color:#cd998e}
+#meta{background:#eff5f2;border-radius:10px;padding:12px}#meta .picks{margin:5px 0 9px}#meta button{font-size:13px;min-height:34px}#person{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr))}#clock{color:#13544f;font-size:14px}#timerTools{display:flex;flex-wrap:wrap;gap:8px}#timerTools button{padding:6px 12px}#meta button:disabled[aria-pressed=true]{opacity:1}#meta p{font-size:13px;margin:4px 0}#meta [hidden]{display:none}
+</style><body><header><b>UTKARSH RAI</b><a href="index.html" style="color:#145c53;font-size:15px;font-weight:600">Open calculator →</a></header>
+<h1>Practice log</h1><small>PRIVATE · LOCAL BROWSER ONLY</small>
+<details><summary>Practice instructions</summary><p>Log each decision immediately after solving, before checking solutions. A set may span several sittings. Use the optional timer for a question and reset it if interrupted.</p><p>Record any number of questions. Mark attempts in Recent after checking your answers. Skips need only a subject and count as zero marks. Export CSV starts a fresh list and keeps the last export available for download.</p></details>
+<p id="status"></p>
+<form id="form" class="card">
+<div class="entry">
+<div class="row"><h2 id="q" aria-live="polite"></h2><div id="dateBar"><label for="practice">Practice date</label><input type="date" id="practice" required><button type="button" id="today">Today</button></div></div>
+<div id="meta"><b>Participant · one per export</b><div id="person" class="picks"></div>
+<p>Timing is optional. For today’s practice, choose a subject and start before solving. Export before changing participant.</p><div id="timerTools"><button id="start" type="button">Start question</button><button id="lock" type="button">Lock checkpoint</button><button id="cancelTimer" type="button">Reset timer</button></div><output id="clock" aria-live="polite"></output></div>
+<div><b>Subject</b><div class="picks" role="group" aria-label="Subject" id="subject"></div></div>
+<div><b>Best choice</b><div class="picks" role="group" aria-label="Best choice" id="answer"></div></div>
+<div><label for="conf">Confidence · <output id="pct">—</output></label>
+<div class="picks"><input id="conf" type="range" min="0" max="100" step="20" value="60"><button id="guess" type="button" title="Blind guess among four choices">25%</button></div></div>
+<div><b>Decision</b><div class="picks" role="group" aria-label="Decision" id="decision"></div></div>
+<div><b>Marked for review?</b><div id="review" class="picks"></div></div>
+<div id="probe" hidden><b>At the checkpoint, do you know the next step?</b><div class="picks" id="nextStep"></div><label>Estimated chance of a correct answer after another minute (%) <input id="future" type="number" min="0" max="100" step="1" placeholder="Optional"></label></div>
+<button id="add" disabled>Add +</button></div></form>
+<div class="row"><button id="undo">Undo last entry</button><button id="csv">Export CSV</button></div>
+<div class="row"><h2>Recent</h2><button type="button" id="clearRecent">Clear Recent</button></div><p id="progress" hidden aria-live="polite"></p>
+<form id="score" hidden><details><summary>Use a full answer key instead</summary><label>Enter one letter per row, including skips (A–D or a dash for skips). This replaces manual marks.<input id="key" required size="28"></label><button>Apply key</button></details></form>
+<div class="scroll"><table><thead><tr><th>Question</th><th>Practice date</th><th>Subject</th><th>Choice</th><th>Confidence</th><th>Decision</th><th>Key</th><th id="resultHead" hidden>Result</th></tr></thead><tbody id="list"></tbody></table></div>
+<div id="results" class="card" hidden><h2>Pilot report</h2><pre id="out"></pre><button id="download">Save report</button></div>
+<footer><small>Export before closing. Browser storage can be cleared. Use one tab.</small><button id="again" hidden>Download last CSV again</button></footer>
+<script>
+const $=id=>document.getElementById(id),nameKey='readerPracticeV1'
+let s={rows:[],locked:false,key:'',source:''}
+try{s=JSON.parse(localStorage.getItem(nameKey))||s}catch{}
+function todayLocal(){
+ return new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+}
+const practice=$('practice')
+practice.value=s.practiceDate||todayLocal()
+practice.oninput=()=>{
+ if(practice.value){s.practiceDate=practice.value;saveState()}
+ sync()
+}
+$('today').onclick=()=>{practice.value=todayLocal();delete s.practiceDate;saveState();sync()}
+const subjects=['Maths','Physics','Chemistry']
+let answer='',decision='',confidence=null,flag='Unknown',started=null,locked=null
+let nextStep=''
+options('nextStep',['Yes','No','Unsure'],v=>{if(!locked)nextStep=v})
+function resetProbe(){nextStep='';$('future').value=''}
+resetProbe()
+function elapsed(){return Math.round((performance.now()-started.tick)/100)/10}
+function clock(){
+ $('clock').textContent=started?(locked?'Checkpoint saved at '+locked.sec+'s · ':'')+elapsed()+'s elapsed':''
+}
+function resetTimer(){started=null;locked=null;resetProbe();clock();sync()}
+$('start').onclick=()=>{started={tick:performance.now(),utc:new Date().toISOString()};sync();clock()}
+$('lock').onclick=()=>{if(started&&!locked&&answer&&confidence!==null&&decision){const future=$('future').value
+ if(future!==''&&(!Number.isInteger(+future)||+future<0||+future>100))return alert('Use a whole percentage from 0 to 100.')
+ locked={nextStep,future,utc:new Date().toISOString(),sec:elapsed(),a:answer,p:confidence,d:decision};sync();clock()}}
+$('cancelTimer').onclick=()=>{if(confirm('Discard this timer and checkpoint?'))resetTimer()}
+if(typeof setInterval==='function')setInterval(()=>{if(started)clock()},500)
+options('person',['Solo',...Array.from({length:8},(_,i)=>'p0'+(i+1))],v=>{s.person=v;saveState()})
+options('review',['No','Yes','Unknown'],v=>flag=v)
+function options(id,values,choose){
+ for(const value of values){
+  const button=document.createElement('button')
+  button.type='button';button.textContent=value
+  button.onclick=()=>{choose(value);sync()}
+  $(id).appendChild(button)
+ }
+}
+function sync(){
+ for(const id of ['undo','clearRecent','csv'])$(id).disabled=!!started||!s.rows.length
+ for(const [id,value] of [['person',s.person||'Solo'],['nextStep',nextStep],['review',flag],['subject',s.subject],['answer',answer],['decision',decision]]){
+  for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===value))
+ }
+ $('pct').textContent=confidence===null?'Choose':confidence+'%'
+ $('guess').setAttribute('aria-pressed',String(confidence===25))
+ $('conf').style.opacity=confidence===null||confidence===25?'0.45':'1'
+ for(const b of $('person').children)b.disabled=!!s.rows.length||!!started
+ for(const b of $('subject').children)b.disabled=!!started
+ $('probe').hidden=!started||!!locked
+ practice.disabled=$('today').disabled=!!started
+ $('start').disabled=!!started||!s.subject||practice.value!==todayLocal()
+ $('cancelTimer').disabled=!started
+ $('lock').disabled=!started||!!locked||!answer||confidence===null||!decision
+ $('add').disabled=!(practice.value&&s.subject&&(decision==='Skip'||(answer&&decision==='Attempt'&&confidence!==null)))
+}
+function clearChoices(){
+ started=null;locked=null;flag='Unknown';clock();answer='';decision='';confidence=null;$('conf').value=60
+}
+function saveState(){
+ try{localStorage.setItem(nameKey,JSON.stringify(s));$('status').textContent=s.rows.length+ ' recorded · Saved in this browser'}
+ catch{$('status').textContent='Storage unavailable. Export before closing.'}
+}
+options('subject',subjects,v=>{s.subject=v;saveState()})
+options('answer',['A','B','C','D'],v=>answer=v)
+options('decision',['Attempt','Skip'],v=>decision=v)
+$('conf').oninput=$('conf').onclick=()=>{confidence=+$('conf').value;sync()}
+$('guess').onclick=()=>{confidence=25;sync()}
+function label(i){return 'Q'+String(i+1).padStart(2,'0')}
+function subjectOf(x){return subjects.includes(x.subject)?x.subject:'—'}
+function result(x,i){
+ if(x.d==='Skip')return ''
+ if(s.key[i])return s.key[i]===x.a?'Correct':'Wrong'
+ return x.result||''
+}
+function grade(i,value){
+ if(s.rows[i]?.d!=='Attempt'||!['Correct','Wrong'].includes(value))return
+ if(s.key[i]){
+  s.rows.forEach((r,j)=>{r.result=result(r,j)})
+  s.key=''
+ }
+ s.rows[i].result=value
+ render()
+}
+function controls(x,i){
+ if(x.d==='Skip')return '<td class="result" data-name="Result">—</td>'
+ const value=result(x,i)
+ const buttons=['Correct','Wrong'].map(v=>'<button type="button" class="'+v.toLowerCase()+'" data-index="'+i+'" aria-pressed="'+(v===value)+'">'+v+'</button>').join('')
+ return '<td class="result" data-name="Result">'+('<div class="grade" role="group" aria-label="'+label(i)+'">'+buttons+'</div>')+'</td>'
+}
+$('list').onclick=e=>{
+ if(e.target.tagName==='BUTTON')grade(Number(e.target.dataset.index),e.target.textContent)
+}
+function report(rows){
+ let points=0,correct=0,conf=0,skips=0,brier=0,n=0,rule=0
+ const bands=[[0,20],[21,49],[50,74],[75,100]].map(([a,b])=>({a,b,n:0,c:0,p:0}))
+ rows.forEach((x,i)=>{
+  if(x.d==='Skip'){skips++;return}
+  const mark=result(x,i)
+  if(!mark)return
+  const y=+(mark==='Correct'),p=x.p
+  n++;correct+=y;conf+=p;points+=5*y-1;brier+=(p/100-y)**2
+  if(p>20)rule+=5*y-1
+  const g=bands.find(g=>p>=g.a&&p<=g.b);g.n++;g.c+=y;g.p+=p
+ })
+ const lines=['Questions: '+rows.length,'Skipped: '+skips,'Unchecked attempts: '+(rows.length-skips-n),'Marks so far (+4 / −1 / 0): '+points]
+ if(n)lines.push('','Checked attempts only','Correct: '+correct+'/'+n,'Mean confidence: '+(conf/n).toFixed(1)+'%','Observed accuracy: '+(100*correct/n).toFixed(1)+'%','Brier score: '+(brier/n).toFixed(4),'Marks above 20% confidence: '+rule,'','Confidence band | mean estimate | correct',...bands.filter(g=>g.n).map(g=>g.a+'–'+g.b+'% | '+(g.p/g.n).toFixed(1)+'% | '+g.c+'/'+g.n))
+ return lines.join('\n')
+}
+function keyAt(i){return s.rows[i].d==='Skip'?'':s.key[i]||''}
+function render(){
+ const r=s.rows,n=r.length
+ saveState();sync()
+ $('q').textContent=label(n)+' · '+(s.person||'Solo')
+ $('clearRecent').disabled=$('undo').disabled=$('csv').disabled=!!started||!n
+ $('score').hidden=!r.some(x=>x.d==='Attempt'||x.a||x.locked)
+ $('results').hidden=$('resultHead').hidden=!n
+ $('again').hidden=!last
+ $('progress').hidden=false
+ $('progress').textContent=n?r.filter(result).length+' of '+r.filter(x=>x.d==='Attempt').length+' attempts checked':'No records yet.'
+ $('list').innerHTML=r.map((x,i)=>'<tr>'+[label(i),x.practiceDate||'—',subjectOf(x),x.a||'–',x.p==null?'–':x.p+'%',x.d,keyAt(i)||'–'].map((t,j)=>'<td data-name="'+['Question','Practice date','Subject','Choice','Confidence','Decision','Key'][j]+'">'+t+'</td>').join('')+controls(x,i)+'</tr>').join('')
+ $('out').textContent=n?(s.person||'Solo')+' · '+s.source+'\n'+report(r):''
+}
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ if($('add').disabled)return
+ const time=new Date().toISOString()
+ if(!s.source)s.source='Set '+time
+ s.rows.push({person:s.person||'Solo',origin:started?"Timed":"Unknown",flag,started:started?.utc,seconds:started?elapsed():null,locked,time,practiceDate:practice.value,subject:s.subject,a:answer,p:confidence,d:decision})
+ clearChoices();render()
+}
+$('undo').onclick=()=>{
+ s.rows.pop();s.key=s.key.slice(0,s.rows.length)
+ if(!s.rows.length)s.source=''
+ render()
+}
+$('score').onsubmit=e=>{
+ e.preventDefault()
+ const k=$('key').value.toUpperCase().replace(/\s/g,'')
+ if(k.length!==s.rows.length||s.rows.some((x,i)=>!('ABCD'.includes(k[i])||(x.d==='Skip'&&k[i]==='-'))))return alert('Enter '+s.rows.length+' letters in order. Use a dash only for a skip.')
+ if(s.rows.some(r=>r.result)&&!confirm('Replace manual marks with the full key?'))return
+ s.rows.forEach(r=>delete r.result);s.key=k;$('key').value='';render()
+}
+function save(file,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const backupKey=nameKey+'LastCSV'
+let last=null
+try{last=JSON.parse(localStorage.getItem(backupKey))}catch{}
+function csvText(){
+ const head='set,question,utc,answer,confidence_pct,decision,key,subject,label,result,practice_date,participant_id,source_platform,marking_scheme,doubted_or_review,solve_sec,record_origin,timer_start_utc,checkpoint_utc,checkpoint_sec,checkpoint_answer,checkpoint_confidence_pct,checkpoint_decision,skip_key,skip_best_correct,checkpoint_next_step,checkpoint_forecast_pct'
+ return [head,...s.rows.map((r,i)=>{
+  const k=r.d==='Skip'&&(r.a||r.locked)&&/^[A-D]$/.test(s.key[i]||'')?s.key[i]:'',l=r.locked
+  return [s.source,i+1,r.time,r.a,r.p,r.d,keyAt(i),subjectOf(r),label(i),result(r,i),r.practiceDate||'',r.person||'Solo',r.origin?'JEE_Advanced_Pilot_App':'Legacy','+4 / -1 / 0',({Yes:1,No:0})[r.flag],r.seconds,r.origin||'Unknown',r.started,l?.utc,l?.sec,l?.a,l?.p,l?.d,k,k&&r.a?Number(k===r.a):'',l?.nextStep,l?.future].join(',')
+ })].join('\n')
+}
+function resetRecent(){
+ s={rows:[],source:'',key:'',person:s.person,subject:s.subject,practiceDate:s.practiceDate}
+ $('key').value='';clearChoices();render()
+}
+$('clearRecent').onclick=()=>{
+ const count=s.rows.length
+ if(count && confirm('Clear '+count+' recent '+(count===1?'record':'records')+' without exporting? This cannot be undone.'))resetRecent()
+}
+$('csv').onclick=()=>{
+ if(!s.rows.length)return
+ const batch={file:'pilot-'+(s.person||'Solo')+'-'+Date.now()+'.csv',text:csvText()}
+ save(batch.file,batch.text)
+ last=batch
+ try{localStorage.setItem(backupKey,JSON.stringify(last))}
+ catch{$('status').textContent='Download requested. Recent kept because backup storage is unavailable.';$('again').hidden=false;return}
+ resetRecent()
+ $('progress').textContent='Download requested. Recent cleared. Use Download last CSV again if needed.'
+}
+$('again').onclick=()=>save(last.file,last.text)
+$('download').onclick=()=>save('pilot-report.txt',$('out').textContent)
+render()
+</script></body></html>
