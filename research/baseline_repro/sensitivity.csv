@@ -1,0 +1,13 @@
+reward,penalty,rule,withheld,marks,delta_vs_all
+4,1,all,0,68611,0
+4,1,raw,130,68621,10
+4,1,pooled,16,68617,6
+4,1,personal,46,68622,11
+3,1,all,0,49591,0
+3,1,raw,381,49580,-11
+3,1,pooled,16,49599,8
+3,1,personal,261,49596,5
+4,2,all,0,61142,0
+4,2,raw,381,61316,174
+4,2,pooled,381,61316,174
+4,2,personal,544,61348,206
