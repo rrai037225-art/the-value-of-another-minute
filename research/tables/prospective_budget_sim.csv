@@ -1,0 +1,9 @@
+policy,ui_tax_sec,mean_items_reached,mean_extra_60s_used,mean_3600s_expected_marks
+uniform_stop_at_75s,0.0,48.0,0.0,87.59
+always_extra_60s,0.0,27.0,26.0,65.0
+conf_band_20_65_no_forecast,0.0,34.22,16.75,81.1
+next_step_c20_65_2s_tax,2.0,38.13,11.11,88.9
+forecast_selective_c_lt_75_5s_tax,5.0,39.71,7.62,85.37
+forecast_selective_c_lt_75_10s_tax,10.0,38.33,7.33,82.36
+forecast_all_items_10s_tax,10.0,36.98,7.08,79.48
+greedy_true_gain,0.0,39.24,10.47,90.18

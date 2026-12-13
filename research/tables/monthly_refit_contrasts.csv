@@ -1,0 +1,4 @@
+schedule,brier_lo,brier_hi,model_a,model_b,brier_reduction_a_over_b,a_only,a_correct,b_only,b_correct,marks_a_minus_b,marks_ci_lo,marks_ci_hi
+monthly_refit_4_1,0.004056,0.005858,hier_eb_shift,lopo_shared,0.00496,13,4,41,3,33,13,54
+monthly_refit_4_1,0.003938,0.005761,personal_pava,lopo_shared,0.004848,10,3,70,14,5,-31,41
+monthly_refit_4_1,-7.3e-05,0.000304,hier_eb_shift,personal_pava,0.000112,49,12,17,0,28,-1,62
