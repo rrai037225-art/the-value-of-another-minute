@@ -1,39 +1,55 @@
 # The Value of Another Minute
 
-Two maths problems, both at 40% confidence. On one you have an equation to finish. On the other you have no idea what to try next. Which one gets your last minute?
+An offline calculator and practice log for multiple-choice questions with negative marking.
 
-This free, offline practice kit lets you compare your first answer with your final one and check how well your confidence predicts accuracy.
+[Download the toolkit](https://github.com/rrai037225-art/the-value-of-another-minute/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rrai037225-art/the-value-of-another-minute/issues)
 
-## Get started
+## One answer, three scoring rules
 
-1. On GitHub, choose **Code → Download ZIP**, then extract the folder.
-2. Open **index.html** in your browser for the calculator. Try 20%, then 25%. The model awards +4 for a correct answer, −1 for a wrong one and 0 for a skip.
-3. Click **Open practice log** or open **Practice.html** directly. Enter a private participant ID or leave it blank for **Solo**. Export before switching people. Use **Clear** beside **Best choice** to remove a selection without changing confidence or decision.
+Suppose you have four options, exactly one is correct and you choose uniformly at random. What is that answer worth?
 
-No installation or account required. Both tools work offline. Bring your own questions and answer key.
+| Correct | Wrong | Break-even probability | Expected marks at 25% |
+| ---: | ---: | ---: | ---: |
+| +4 | −1 | 20% | +0.25 |
+| +3 | −1 | 25% | 0.00 |
+| +4 | −2 | 33⅓% | −0.50 |
 
-## Try two questions
+A blank earns zero throughout. If a correct answer earns *w* marks and a mistake costs *l*, the expected score at probability *p* is **p(w + l) − l**. The sign changes at **l / (w + l)**.
 
-- Choose a subject. When deciding whether to continue, enter your best answer, confidence and whether you would attempt it or skip.
-- Record whether you know the next step. Optionally estimate your chance of being right after one more minute. Select **Lock checkpoint**.
-- Spend up to one more minute from your normal time budget. Update the answer and decision, then select **Add**. Repeat for the second question.
-- Once you finish, open **Use a full answer key instead** and enter one letter per row, such as `BA`. Use a dash for a skip if you do not know the key. You can also grade attempts individually.
-- Export the CSV. Compare `checkpoint_answer` with `answer` using `key` or `skip_key`. Count right-to-wrong changes as well as corrections. Skipped items always earn zero.
+Open **[index.html](index.html)** after extracting the ZIP. Change the penalty while holding the probability fixed. The calculator assumes you already have an answer and can submit it immediately.
 
-For a quick untimed log, enter your answer, confidence and decision and select **Add** directly.
+## Which answers did you change?
 
-## Privacy and limits
+I built the [practice log](Practice.html) to keep a record of the answer I would have given before spending more time on a problem. A final score alone hides how often I changed a right answer to a wrong one.
 
-Your entries stay in your browser. Exporting clears Recent and keeps a local backup of the latest export. Save the report first if you want it. Verify the downloaded CSV before closing the tab. Use a private device and one tab. Clearing browser data may remove local records.
+1. Open **Practice.html** in a browser. Choose a subject. Leave the participant field blank for solo use, or enter a private alias.
+2. Enter your best choice, confidence and decision. Under **Compare first and final choices**, record whether you know the next step and select **Lock checkpoint**.
+3. Continue within your normal time budget. Update the final choice and select **Add question**. You can also log an answer directly without locking a checkpoint.
+4. After the set, apply the full answer key in question order. Use a dash for an unknown skipped key. Save the report before exporting.
 
-The calculator assumes fixed answers and zero time cost. The log does not measure elapsed time. This exercise can show what changed on one question. It cannot measure the opportunity you gave up elsewhere. The kit contains no participant data.
+The practice report uses **+4 / −1 / 0** regardless of the calculator selection. Its Brier score is the mean squared difference between confidence as a probability and the outcome (1 for correct, 0 for wrong) on graded attempts. Lower is better.
 
-## Feedback
+### Reading an export
 
-What made you change an answer you originally had right? When reporting issues, use fictional examples and leave out personal details, exam questions and real CSV files.
+These examples are fictional. Both finish with a different answer, but their effects cancel.
 
-## For contributors
+| First choice | Final choice | Key | Change in marks |
+| :---: | :---: | :---: | ---: |
+| B | D | D | +5 |
+| A | C | A | −5 |
 
-Run `node check.cjs` from this folder for the calculator and logger checks. No packages are required.
+Compare `checkpoint_answer` and `answer` against `key` for attempted questions. For a skip, `skip_key` is available only if supplied with a recorded choice or checkpoint. Skips earn zero. A blank field means the value is unavailable.
 
-Created by Utkarsh Rai with AI assistance for programming and testing.
+The log has no timer. A changed answer shows what happened on that question. It cannot tell you how many marks you might have earned on the next one.
+
+## Local storage
+
+Both pages run without a server, account or network connection. Practice entries use browser storage. Keep one tab open and export before moving the files, clearing browser data or changing participants. Export clears Recent and retains the latest CSV locally for recovery. Check the downloaded file before closing the tab.
+
+The repository contains the tools only. Keep real answers, participant details and exam materials out of issues and pull requests.
+
+## Tests
+
+Run `node check.cjs` in the extracted folder. No packages are required. The checks cover scoring thresholds, participant changes, checkpoints, skipped questions, grading, CSV export and recovery.
+
+Maintained by [Utkarsh Rai](https://github.com/rrai037225-art). I used AI assistance for implementation and testing.
