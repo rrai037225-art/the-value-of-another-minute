@@ -1,0 +1,6 @@
+*.csv
+*.zip
+*.numbers
+pilot-report*.txt
+.DS_Store
+.env*
