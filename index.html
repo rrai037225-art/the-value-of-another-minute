@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Attempt or Skip? · Utkarsh Rai</title><style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5vw 60px;max-width:1080px;background:#f7f6ef;color:#122d32;font:17px/1.55 system-ui}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:22px 0;border-bottom:1px solid #bdc9c6}footer{margin-top:40px;border-top:1px solid #bdc9c6;border-bottom:none}small,b,button,label{font-size:14px}small{font-family:monospace;letter-spacing:.05em}h1,h2{font:normal clamp(44px,7vw,84px)/1 Georgia;letter-spacing:-.04em;margin:24px 0}h2{font-size:32px}p{max-width:700px}section{padding:24px 0}.card{background:white;border-radius:16px;padding:clamp(16px,3vw,32px);border:1px solid #d6dfdc;margin:18px 0}.ink{background:#103d40;color:white}input,select,button{font:inherit;border:1px solid #abbbba;border-radius:8px;padding:10px;max-width:100%}button{background:#13544f;color:white;cursor:pointer;font-size:15px}button:disabled{opacity:.4;cursor:default}input[type=range]{width:100%;padding:0;accent-color:#c1ed82}strong{color:#096558}.ink strong{color:#d7fb9f;font:36px Georgia}.track{height:14px;border-radius:9px;background:linear-gradient(to right,#eeac77 20%,#c1ed82 20%);position:relative;margin:18px 0}.track i{position:absolute;height:30px;top:-8px;width:4px;background:white;border:1px solid #284749}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}table{width:100%;border-collapse:collapse}td,th{text-align:left;border-bottom:1px solid #d6dfdc;padding:9px 4px;font-size:14px}pre{white-space:pre-wrap;font:15px/1.6 monospace}a{color:inherit}label{display:block}label input,label select{display:block;margin:5px 0}summary{cursor:pointer}
+</style><body><header><b>UTKARSH RAI</b><a href="Practice.html" style="color:#145c53;font-size:15px;font-weight:600">Open practice log →</a></header>
+<section><small>13 DEC 2026 &nbsp; / &nbsp; INTERACTIVE NOTE</small>
+<h1>Attempt or skip?</h1>
+<p>I'm a Class 12 student in Lucknow. During exam practice, I can put a number on how confident I feel. What would it take for that number to be useful?</p></section>
+<div class="card ink"><div class="row"><small>TRY THE MODEL</small><b>+4 correct &nbsp; −1 wrong &nbsp; 0 skipped</b></div>
+<h2>How likely are you to be right?</h2>
+<div class="row"><strong id="pc"></strong><strong id="ev"></strong></div>
+<input id="p" type="range" min="0" max="100" value="25" aria-label="Probability of a correct answer in percent">
+<div class="row"><small>0%</small><small>100%</small></div>
+<div class="track"><i id="mark"></i></div><div class="row"><small>BREAK-EVEN AT 20%</small><b id="choice" aria-live="polite"></b></div>
+<p id="story"></p></div>
+<section><h2>Where does 20% come from?</h2>
+<p>Call the chance of a correct answer <i>p</i>. Attempting earns 4p − (1 − p), or 5p − 1 marks on average. Skipping earns zero. Setting them equal gives p = 1/5.</p>
+<p>Try 25%. A uniform random guess among four options with one correct answer has positive expected marks here. Yet on any single question, the most likely outcome is losing a mark.</p>
+<p>If my probabilities for the four options add up to 100%, the largest must be at least 25%. So if I always pick my most likely option, the 20% rule and attempting everything agree. That makes my instinct to skip especially interesting.</p><p>This assumes the goal is maximum average marks, with no extra time cost. Spending several minutes here could cost an easier question elsewhere. A personal confidence rating can also be wrong.</p></section>
+<div class="card"><small>THE VALUE OF ANOTHER MINUTE · WORKING QUESTION</small><h2>What does my “70%” mean?</h2>
+<p>Imagine that a 70% confidence rating turns out to mean 60% accuracy. Both values clear the 20% threshold. A better estimate leaves the decision unchanged.</p>
+<p>That led me to compare how often a shared rule and a personal rule would actually change an answer submission. The harder question is whether another minute would help enough to justify spending it here.</p>
+<p>This calculator holds the choice fixed and assigns no time cost. It cannot recommend how long to keep working.</p></div>
+<footer><small>UTKARSH RAI · LUCKNOW, INDIA</small><small>MODEL ONLY · NO DATA COLLECTED BY THIS PAGE</small></footer>
+<script>
+function model(n){return (5*n-100)/100}
+const el=id=>document.getElementById(id)
+function show(){let n=+el('p').value,v=model(n);el('pc').textContent=n+'%';el('ev').textContent=(v>0?'+':'')+v.toFixed(2)+' marks';el('mark').style.left=n+'%';el('choice').textContent=v===0?'Tie':v>0?'Higher average: attempt':'Higher average: skip';el('story').textContent='Across 100 equivalent attempts, expect '+n+' correct and '+(100-n)+' wrong on average. Expected total: '+Math.round(100*v)+' marks.'}
+el('p').oninput=show;show()
+</script></body></html>
