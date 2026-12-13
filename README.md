@@ -2,7 +2,7 @@
 
 An offline calculator and practice log for multiple-choice questions with negative marking.
 
-[Download the toolkit](https://github.com/rrai037225-art/the-value-of-another-minute/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rrai037225-art/the-value-of-another-minute/issues)
+[Read the study](https://utkarsh0372.substack.com/p/would-you-spend-another-minute-on) · [Download the toolkit](https://github.com/rrai037225-art/the-value-of-another-minute/archive/refs/heads/main.zip) · [Report a problem](https://github.com/rrai037225-art/the-value-of-another-minute/issues)
 
 ## One answer, three scoring rules
 
@@ -51,5 +51,7 @@ The repository contains the tools only. Keep real answers, participant details a
 ## Tests
 
 Run `node check.cjs` in the extracted folder. No packages are required. The checks cover scoring thresholds, participant changes, checkpoints, skipped questions, grading, CSV export and recovery.
+
+[Join the discussion on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7537960262335746048/) about how you decide when to keep working on a problem.
 
 Maintained by [Utkarsh Rai](https://github.com/rrai037225-art). I used AI assistance for implementation and testing.
