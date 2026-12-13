@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>The Value of Another Minute — Confidence, Scoring Rules, and a Proposed Test of Extra Time</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.58;
+    color: #102a43;
+    max-width: 960px;
+    margin: 2.5rem auto;
+    padding: 0 1.4rem;
+    background: #ffffff;
+  }
+  h1 { font-size: 1.75rem; line-height: 1.25; color: #102a43; border-bottom: 2px solid #d9e2ec; padding-bottom: 0.5rem; }
+  h2 { font-size: 1.32rem; margin-top: 2rem; color: #1f4e78; border-bottom: 1px solid #e6edf3; padding-bottom: 0.25rem; }
+  h3 { font-size: 1.08rem; margin-top: 1.4rem; color: #243b53; }
+  p, li { font-size: 0.98rem; }
+  hr { border: none; border-top: 1px solid #d9e2ec; margin: 1.5rem 0; }
+  code { background: #f0f4f8; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+  .eq { background: #f8fafc; border-left: 3px solid #1f4e78; padding: 0.65rem 1rem; margin: 1rem 0; font-family: Georgia, serif; font-size: 1.02rem; }
+  table { width: 100%; border-collapse: collapse; margin: 1.0rem 0; font-size: 0.78rem; }
+  th, td { border: 1px solid #d9e2ec; padding: 0.34rem 0.45rem; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; font-weight: 600; color: #102a43; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  figure.svg-fig { margin: 1.4rem 0; padding: 0.65rem; border: 1px solid #d9e2ec; border-radius: 6px; background: #ffffff; }
+  figure.svg-fig svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-top: 0.5rem; font-size: 0.86rem; color: #486581; text-align: center; }
+  a { color: #1f4e78; text-decoration: none; border-bottom: 1px dotted #829ab1; }
+  @page { size: letter; margin: 0.55in 0.6in; }
+  @media print {
+    body { margin: 0; max-width: none; font-size: 0.92rem; }
+    h1, h2, h3 { break-after: avoid; }
+    table, tr, figure.svg-fig { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<h1>The Value of Another Minute: Confidence Calibration, Scoring Rules, and a Proposed Test of Extra Time</h1>
+<p><strong>Utkarsh Rai</strong> Independent Researcher, Lucknow, India · 14 December 2026</p>
+<hr/>
+<h2>Abstract</h2>
+<p>Solving timed examinations under negative marking involves two distinct decisions: turning subjective confidence into an answer-or-skip rule against asymmetric penalty thresholds (<i>p</i>* = <i>l</i> / (<i>w</i> + <i>l</i>)), and judging when investing another minute on a stuck problem earns more than moving on. I examine an empirical archive of 76,550 practice entries (<code>63,373</code> Attempts and <code>13,177</code> Skips across <code>1,583</code> sets and <code>1,364</code> profile-days) compiled across eight anonymised student profiles (<code>p01</code>–<code>p08</code>) from April to December 2026.</p>
+<p>Fitting calibration on April–August attempts (<code>36,884</code>) and testing strictly out-of-sample on September–December (<code>26,489</code>), I first reproduce the original pooled isotonic baseline (<code>+5</code> marks over shared pooling across <code>36</code> disagreements, 95% day-cluster interval <code>[−17, +24]</code>, shifting to <code>−1</code> under monthly refitting) and diagnose two boundary instabilities. When each profile is held out in turn for leave-one-participant-out (LOPO) cold-start calibration, pooling across seven peers improves overall Brier score (<code>+0.002217</code>) but worsens calibration on well-calibrated or underconfident profiles (<code>p03</code>: <code>−0.002996</code>, <code>p06</code>: <code>−0.005081</code>) and costs overconfident <code>p02</code> twelve marks under <code>+4/−1</code>. Conversely, unpooled personal isotonic calibration overfits sparse low-confidence tiers and loses <code>177</code> marks after <code>14</code> days of history. A one-parameter empirical-Bayes log-odds shift shrinks toward the seven-peer curve while borrowing strength from dense upper tiers: it lowers Brier error relative to raw confidence on all eight profiles (<code>+0.007112</code> <code>[+0.006092, +0.008101]</code>), gains <code>28</code> marks <code>[+13, +44]</code> over frozen LOPO (<code>+33</code> <code>[+13, +54]</code> monthly), and stabilizes early adaptation (<code>+12</code> marks at <code>14</code> days). Yet aggregate mark differences against raw confidence still cross zero (<code>+25</code> <code>[−21, +73]</code> under <code>+4/−1</code>) because <code>93.07%</code> of test attempts lie at <code>&gt;= 60%</code> confidence, well inside the flat net-benefit region above <i>p</i>* = 0.20.</p>
+<p>Timing sensitivity checks across five gap cutoffs (<code>5 min</code> to unrestricted) show no conclusive association between confidence-adjusted duration and accuracy (<code>max |z| = 1.81</code>). Because skipped questions lack independent timestamps verifying pre-solution answers, full-pool accuracy lies inside a <code>59.06%–76.28%</code> Manski interval (<code>14.69%–79.42%</code> at <code>40%</code> confidence). Retrospective records therefore cannot identify the return to another minute. Section 6 formalizes a randomized fixed-budget checkpoint protocol and uses simulations to bound sample size and interface-time costs before data collection.</p>
+<hr/>
+<h2>1. Research Questions and Scope</h2>
+<p>This paper addresses two questions within timed problem-solving under negative marking (predominantly JEE-level Mathematics, Physics, and Chemistry practice):</p>
+<ol>
+<li><strong>Calibration under asymmetric penalties (empirical retrospective study).</strong> When does personalized calibration outperform raw confidence and cross-participant priors under out-of-sample LOPO and chronological evaluation, and why do unregularized personal curves fail near the submission cutoff?</li>
+<li><strong>Marginal value of another minute (proposed prospective study).</strong> Separately from static attempt confidence, can solvers predict the causal accuracy gain from investing up to <code>60</code> more seconds (<code>+60 s</code>) above current confidence <i>C</i><sub>now</sub>, and does acting on that cue improve total exam marks under a fixed session clock once interface overhead and missed later questions are charged?</li>
+</ol>
+<p>Three methodological boundaries keep empirical claims separate from open questions. Sections 2 through 5 report completed analyses of empirical practice logs from <code>p01</code>–<code>p08</code>, with simulated skips and unrelated practice archives excluded throughout. Section 6 presents design calculations and Monte Carlo simulations for a proposed experiment; no randomized prospective trial has been conducted. Problem source provenance, unique cross-profile problem identifiers, and pre-solution timing of skipped answer keys cannot be established from the existing logs. Potential connections to resource-rational planning and adaptive compute allocation in artificial intelligence serve only as conceptual context in <a href="../research/LITERATURE_AND_OPPORTUNITIES.md">the literature note</a>; cross-domain transfer is untested.</p>
+<hr/>
+<h2>2. Empirical Data and Baseline Replication</h2>
+<h3>2.1 Dataset Structure and Practice Conditions</h3>
+<p>The eight compiled profiles (<code>p01</code>–<code>p08</code>) span 1 April 2026 to 13 December 2026 and contain <strong>76,550</strong> rows organized into <strong>1,583</strong> sets across <strong>1,364</strong> profile-days (with <code>0</code> sets crossing calendar dates). Participants had prior instruction in the topics, reported no prior exposure to exact problem statements, recorded subjective confidence prior to deciding <code>Attempt</code> or <code>Skip</code>, logged timestamps immediately after completing each question, and checked official solutions after finishing the day&#x27;s practice. Sets could span multiple sittings, so no artificial three-hour duration filter was applied. Practice conditions and participant permissions rest on author-compiled summaries rather than independent audit trails inside the CSVs.</p>
+<table><thead><tr>
+<th>Category / Metric</th>
+<th>Count / Value</th>
+<th>Analytical Treatment &amp; Notes</th>
+</tr></thead><tbody>
+<tr>
+<td>Total rows (<code>p01</code>–<code>p08</code>)</td>
+<td><strong>76,550</strong></td>
+<td>Retained for duration-independent audits; no 3-hour filter imposed</td>
+</tr>
+<tr>
+<td>Logged <code>Attempt</code> rows</td>
+<td><strong>63,373</strong> (<code>82.79%</code>)</td>
+<td><code>36,884</code> Apr–Aug (training); <code>26,489</code> Sep–Dec (test); overall accuracy <code>71.34%</code></td>
+</tr>
+<tr>
+<td>Logged <code>Skip</code> rows</td>
+<td><strong>13,177</strong> (<code>17.21%</code>)</td>
+<td>Excluded from primary fitting; <code>3,294 / 13,177</code> (<code>25.00%</code>) match key without pre-key proof</td>
+</tr>
+<tr>
+<td>Blank <code>solve_sec</code> entries</td>
+<td><strong>3,100</strong></td>
+<td>Avoided by independently recomputing positive consecutive gaps within <code>(profile, set, practice_date)</code></td>
+</tr>
+<tr>
+<td>Attempts at <code>&gt;= 60%</code> confidence (all dates)</td>
+<td><strong>58,726</strong> (<code>92.67%</code>)</td>
+<td><code>17,314</code> (<code>60%</code>) + <code>26,854</code> (<code>80%</code>) + <code>14,558</code> (<code>100%</code>)</td>
+</tr>
+</tbody></table>
+<h3>2.2 Baseline Reproduction and Identified Vulnerabilities</h3>
+<p>Running local copies of the prior audit scripts (<code>research/baseline_repro/</code>) reproduced every existing benchmark byte-for-byte against the source CSVs: <code>36,884</code> April–August training attempts, <code>26,489</code> September–December test attempts, <code>+5</code> marks for personal over pooled isotonic calibration across <code>36</code> disagreements (<code>33</code> pooled-only submits with <code>5</code> correct; <code>3</code> personal-only submits with <code>0</code> correct; 95% day-cluster interval <code>[-17, +24]</code>), and <code>-1</code> mark (<code>[-36, +32]</code> across <code>71</code> disagreements, or <code>-2</code> <code>[−36, +31]</code> when ties submit) under monthly refitting. With <code>+4/−1</code> and a strict threshold (<i>p</i> &gt; 0.20), raw confidence withholds <code>130</code> test attempts (<code>16</code> at <code>0%</code> and <code>114</code> at <code>20%</code>, of which <code>22</code> were correct), yielding <code>+1</code> <code>[−37, +43]</code> for personal calibration minus raw confidence, or <code>+5</code> <code>[−17, +24]</code> when ties are submitted.</p>
+<p>Two structural limits motivate the remaining empirical work. First, the earlier all-eight pooled baseline leaks target training rows into the shared map and provides little guidance when a new solver begins with zero history or thin low-confidence counts. Second, all 95% intervals resample calendar days within each profile 2,000 times holding predictions fixed; they exclude training/model-selection uncertainty, assume fixed answers without time reallocation, and do not adjust for multiple comparisons.</p>
+<hr/>
+<h2>3. LOPO Cold-Start Validation and Hierarchical Empirical-Bayes Shrinkage</h2>
+<h3>3.1 Decision Rules and Calibration Models</h3>
+<p>For marking scheme (+<i>w</i>, &minus;<i>l</i>, 0), submitting an item with true accuracy probability <i>p</i> yields positive expected score <i>w</i>&thinsp;<i>p</i> &minus; <i>l</i>(1 &minus; <i>p</i>) strictly when <i>p</i> &gt; <i>p</i>* = <i>l</i> / (<i>w</i> + <i>l</i>): namely <strong>0.2000</strong> for <code>+4/−1</code>, <strong>0.2500</strong> for <code>+3/−1</code>, and <strong>1/3</strong> for <code>+4/−2</code>. On each held-out profile <i>k</i> &isin; {p01, ..., p08} evaluated out-of-sample on September–December attempts (<code>N = 26,489</code>), six models are compared strictly using training data preceding test dates:</p>
+<ul>
+<li><code>base_rate</code>: Constant combined training accuracy of the seven peer profiles (<code>0.205363</code> test Brier).</li>
+<li><code>raw</code>: Reported subjective confidence <i>c</i>/100.</li>
+<li><code>lopo_shared</code>: Weighted Pool Adjacent Violators Algorithm (PAVA) fitted solely on April–August attempts from the other seven profiles (<i>P</i><sub>&minus;<i>k</i></sub>), using zero target data (<code>0 d</code> cold start). Only logit inputs are clipped to <code>[0.0001, 0.9999]</code>.</li>
+<li><code>personal_pava</code>: Unpooled weighted PAVA fitted on target profile <i>k</i>&#x27;s training prefix, falling back to <code>lopo_shared</code> at unobserved tiers.</li>
+<li><code>hier_eb_shift</code>: A one-parameter empirical-Bayes log-odds offset logit(<i>p<sub>k</sub></i>(<i>c</i>)) = logit(&mu;&#770;<sub>&minus;<i>k</i></sub>(<i>c</i>)) + &delta;<sub><i>k</i></sub> with prior &delta;<sub><i>k</i></sub> ~ <i>N</i>(0, &tau;<sub>&minus;<i>k</i></sub><sup>2</sup>) learned exclusively from the seven training peers (<code>tau2</code> spans <code>0.0614–0.1185</code>). Because every tier contributes to a single shift &delta;<sub><i>k</i></sub>, dense responses at <code>60%–100%</code> calibrate global over- or under-confidence without overfitting sparse lower bins.</li>
+<li><code>hier_eb_platt</code>: Regularized two-parameter logit scale-and-shift (<i>a<sub>k</sub></i>, <i>b<sub>k</sub></i>) around the seven-peer prior.</li>
+</ul>
+<h3>3.2 Cold-Start Performance (<code>0 d</code>)</h3>
+<p>Evaluating <code>lopo_shared</code> with zero target data demonstrates that naive cross-participant calibration is not universally helpful (<code>tables/lopo_model_summary.csv</code>, <code>tables/lopo_model_contrasts.csv</code>; Figure 1A). Aggregate Brier error improves over raw confidence by <code>+0.002217</code> (<code>[+0.001713, +0.002725]</code>, <code>0.180931</code> vs. <code>0.183148</code>), yet <code>+4/−1</code> total marks decline slightly by <code>−3</code> (<code>[−48, +43]</code>) across <code>118</code> disagreements (<code>23/118 = 19.5%</code> correct). Two specific failure modes appear at the profile level: Brier error increases significantly on accurate <code>p03</code> (<code>−0.002996</code> <code>[−0.004593, −0.001346]</code>) and underconfident <code>p06</code> (<code>−0.005081</code> <code>[−0.006494, −0.003635]</code>), while <code>lopo_shared</code> assigns <i>p</i>(20%) = 0.2529 &gt; 0.20 for overconfident <code>p02</code> and submits <code>12</code> <code>20%</code>-confidence attempts (<code>0/12</code> correct), losing <code>−12</code> marks (<code>[−19, −6]</code>) under <code>+4/−1</code> (<code>−30</code> marks <code>[−44, −15]</code> under <code>+3/−1</code>, <code>2/38</code> correct).</p>
+<table><thead><tr>
+<th>Model (<code>Sep–Dec N = 26,489</code>)</th>
+<th>Test Brier</th>
+<th><code>+4/-1</code> Withheld / Marks (&Delta; vs All)</th>
+<th><code>+3/-1</code> Withheld / Marks (&Delta; vs All)</th>
+<th><code>+4/-2</code> Withheld / Marks (&Delta; vs All)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>base_rate</code></td>
+<td class="num"><code>0.205363</code></td>
+<td class="num"><code>0</code> / <code>68,611</code> (<code>0</code>)</td>
+<td class="num"><code>0</code> / <code>49,591</code> (<code>0</code>)</td>
+<td class="num"><code>0</code> / <code>61,142</code> (<code>0</code>)</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td class="num"><code>0.183148</code></td>
+<td class="num"><code>130</code> / <code>68,621</code> (<code>+10</code>)</td>
+<td class="num"><code>381</code> / <code>49,580</code> (<code>-11</code>)</td>
+<td class="num"><code>381</code> / <code>61,316</code> (<code>+174</code>)</td>
+</tr>
+<tr>
+<td><code>lopo_shared</code> (Cold-start <code>0 d</code>)</td>
+<td class="num"><code>0.180931</code></td>
+<td class="num"><code>12</code> / <code>68,618</code> (<code>+7</code>)</td>
+<td class="num"><code>99</code> / <code>49,586</code> (<code>-5</code>)</td>
+<td class="num"><code>381</code> / <code>61,316</code> (<code>+174</code>)</td>
+</tr>
+<tr>
+<td><code>personal_pava</code> (<code>153 d</code> Apr–Aug)</td>
+<td class="num"><code>0.176265</code></td>
+<td class="num"><code>46</code> / <code>68,622</code> (<code>+11</code>)</td>
+<td class="num"><code>261</code> / <code>49,596</code> (<code>+5</code>)</td>
+<td class="num"><code>544</code> / <code>61,348</code> (<code>+206</code>)</td>
+</tr>
+<tr>
+<td><strong><code>hier_eb_shift</code> (<code>153 d</code> Apr–Aug)</strong></td>
+<td class="num"><strong><code>0.176036</code></strong></td>
+<td class="num"><strong><code>50</code> / <code>68,646</code> (<code>+35</code>)</strong></td>
+<td class="num"><code>92</code> / <code>49,627</code> (<code>+36</code>)</td>
+<td class="num"><strong><code>523</code> / <code>61,348</code> (<code>+206</code>)</strong></td>
+</tr>
+<tr>
+<td><code>hier_eb_platt</code> (<code>153 d</code> Apr–Aug)</td>
+<td class="num"><code>0.175960</code></td>
+<td class="num"><code>24</code> / <code>68,630</code> (<code>+19</code>)</td>
+<td class="num"><strong><code>98</code> / <code>49,641</code> (<code>+50</code>)</strong></td>
+<td class="num"><code>295</code> / <code>61,312</code> (<code>+170</code>)</td>
+</tr>
+</tbody></table>
+<figure class="svg-fig"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="480" viewBox="0 0 1180 480" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1180" height="480" fill="#ffffff"/>
+  <text x="36" y="34" font-size="18" font-weight="bold" fill="#102a43">Figure 1. Leave-One-Participant-Out Cold-Start Calibration and Empirical-Bayes Shrinkage</text>
+  <text x="36" y="54" font-size="12" fill="#486581">Sep-Dec attempted items (test split); positive values indicate lower Brier error than raw self-confidence. Panel A: 95% day-cluster bootstrap.</text>
+  <text x="80" y="82" font-size="13.5" font-weight="bold" fill="#102a43">A. Cold-Start LOPO-Shared vs. Raw Confidence (Brier x10^-3)</text>
+  <rect x="80" y="96" width="480" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="80" y1="406.0" x2="560" y2="406.0" stroke="#e6edf3" stroke-width="1"/>
+  <text x="72" y="410.0" font-size="10.5" text-anchor="end" fill="#486581">-10</text>
+  <line x1="80" y1="335.5" x2="560" y2="335.5" stroke="#e6edf3" stroke-width="1"/>
+  <text x="72" y="339.5" font-size="10.5" text-anchor="end" fill="#486581">-5</text>
+  <line x1="80" y1="265.1" x2="560" y2="265.1" stroke="#334e68" stroke-width="1.4"/>
+  <text x="72" y="269.1" font-size="10.5" text-anchor="end" fill="#486581">+0</text>
+  <line x1="80" y1="194.6" x2="560" y2="194.6" stroke="#e6edf3" stroke-width="1"/>
+  <text x="72" y="198.6" font-size="10.5" text-anchor="end" fill="#486581">+5</text>
+  <line x1="80" y1="124.2" x2="560" y2="124.2" stroke="#e6edf3" stroke-width="1"/>
+  <text x="72" y="128.2" font-size="10.5" text-anchor="end" fill="#486581">+10</text>
+  <rect x="91.7" y="191.3" width="29.9" height="73.8" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="106.7" y1="210.7" x2="106.7" y2="171.5" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="102.7" y1="210.7" x2="110.7" y2="210.7" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="102.7" y1="171.5" x2="110.7" y2="171.5" stroke="#102a43" stroke-width="1.3"/>
+  <text x="106.7" y="165.5" font-size="9.5" text-anchor="middle" fill="#102a43">+5.2</text>
+  <text x="106.7" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p01</text>
+  <rect x="145.1" y="154.4" width="29.9" height="110.7" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="160.0" y1="174.4" x2="160.0" y2="134.1" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="156.0" y1="174.4" x2="164.0" y2="174.4" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="156.0" y1="134.1" x2="164.0" y2="134.1" stroke="#102a43" stroke-width="1.3"/>
+  <text x="160.0" y="128.1" font-size="9.5" text-anchor="middle" fill="#102a43">+7.9</text>
+  <text x="160.0" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p02</text>
+  <rect x="198.4" y="265.1" width="29.9" height="42.2" fill="#b23a48" opacity="0.88"/>
+  <line x1="213.3" y1="329.8" x2="213.3" y2="284.1" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="209.3" y1="329.8" x2="217.3" y2="329.8" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="209.3" y1="284.1" x2="217.3" y2="284.1" stroke="#102a43" stroke-width="1.3"/>
+  <text x="213.3" y="342.8" font-size="9.5" text-anchor="middle" fill="#102a43">-3.0</text>
+  <text x="213.3" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p03</text>
+  <rect x="251.7" y="222.2" width="29.9" height="42.9" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="266.7" y1="238.0" x2="266.7" y2="207.5" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="262.7" y1="238.0" x2="270.7" y2="238.0" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="262.7" y1="207.5" x2="270.7" y2="207.5" stroke="#102a43" stroke-width="1.3"/>
+  <text x="266.7" y="201.5" font-size="9.5" text-anchor="middle" fill="#102a43">+3.0</text>
+  <text x="266.7" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p04</text>
+  <rect x="305.1" y="232.6" width="29.9" height="32.5" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="320.0" y1="252.9" x2="320.0" y2="212.8" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="316.0" y1="252.9" x2="324.0" y2="252.9" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="316.0" y1="212.8" x2="324.0" y2="212.8" stroke="#102a43" stroke-width="1.3"/>
+  <text x="320.0" y="206.8" font-size="9.5" text-anchor="middle" fill="#102a43">+2.3</text>
+  <text x="320.0" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p05</text>
+  <rect x="358.4" y="265.1" width="29.9" height="71.6" fill="#b23a48" opacity="0.88"/>
+  <line x1="373.3" y1="356.6" x2="373.3" y2="316.3" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="369.3" y1="356.6" x2="377.3" y2="356.6" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="369.3" y1="316.3" x2="377.3" y2="316.3" stroke="#102a43" stroke-width="1.3"/>
+  <text x="373.3" y="369.6" font-size="9.5" text-anchor="middle" fill="#102a43">-5.1</text>
+  <text x="373.3" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p06</text>
+  <rect x="411.7" y="260.0" width="29.9" height="5.1" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="426.7" y1="278.1" x2="426.7" y2="240.0" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="422.7" y1="278.1" x2="430.7" y2="278.1" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="422.7" y1="240.0" x2="430.7" y2="240.0" stroke="#102a43" stroke-width="1.3"/>
+  <text x="426.7" y="234.0" font-size="9.5" text-anchor="middle" fill="#102a43">+0.4</text>
+  <text x="426.7" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p07</text>
+  <rect x="465.1" y="220.9" width="29.9" height="44.1" fill="#0b6e4f" opacity="0.88"/>
+  <line x1="480.0" y1="240.7" x2="480.0" y2="198.1" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="476.0" y1="240.7" x2="484.0" y2="240.7" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="476.0" y1="198.1" x2="484.0" y2="198.1" stroke="#102a43" stroke-width="1.3"/>
+  <text x="480.0" y="192.1" font-size="9.5" text-anchor="middle" fill="#102a43">+3.1</text>
+  <text x="480.0" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p08</text>
+  <rect x="518.4" y="233.9" width="29.9" height="31.2" fill="#1f4e78" opacity="0.88"/>
+  <line x1="533.3" y1="241.0" x2="533.3" y2="226.7" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="529.3" y1="241.0" x2="537.3" y2="241.0" stroke="#102a43" stroke-width="1.3"/>
+  <line x1="529.3" y1="226.7" x2="537.3" y2="226.7" stroke="#102a43" stroke-width="1.3"/>
+  <text x="533.3" y="220.7" font-size="9.5" text-anchor="middle" fill="#102a43">+2.2</text>
+  <text x="533.3" y="422" font-size="11" font-weight="bold" text-anchor="middle" fill="#102a43">ALL</text>
+  <text x="24" y="251.0" font-size="11.5" fill="#334e68" text-anchor="middle" transform="rotate(-90 24 251.0)">Brier Reduction vs. Raw (x10^-3)</text>
+  <text x="92" y="394" font-size="10.5" fill="#b23a48">Negative values indicate higher Brier error than raw confidence.</text>
+  <text x="645" y="82" font-size="13.5" font-weight="bold" fill="#102a43">B. Cold start vs. adapted shift (Brier reduction x10^-3)</text>
+  <rect x="645" y="96" width="500" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="645" y1="340.7" x2="1145" y2="340.7" stroke="#334e68" stroke-width="1.4"/>
+  <text x="637" y="344.7" font-size="10.5" text-anchor="end" fill="#486581">+0</text>
+  <line x1="645" y1="259.2" x2="1145" y2="259.2" stroke="#e6edf3" stroke-width="1"/>
+  <text x="637" y="263.2" font-size="10.5" text-anchor="end" fill="#486581">+10</text>
+  <line x1="645" y1="177.6" x2="1145" y2="177.6" stroke="#e6edf3" stroke-width="1"/>
+  <text x="637" y="181.6" font-size="10.5" text-anchor="end" fill="#486581">+20</text>
+  <line x1="645" y1="96.0" x2="1145" y2="96.0" stroke="#e6edf3" stroke-width="1"/>
+  <text x="637" y="100.0" font-size="10.5" text-anchor="end" fill="#486581">+30</text>
+  <rect x="652.9" y="298.0" width="18.9" height="42.7" fill="#9fb3c8"/>
+  <rect x="673.8" y="291.0" width="18.9" height="49.7" fill="#1f4e78"/>
+  <text x="683.2" y="286.0" font-size="9.5" text-anchor="middle" fill="#102a43">+6.1</text>
+  <text x="672.8" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p01</text>
+  <rect x="708.4" y="276.7" width="18.9" height="64.1" fill="#9fb3c8"/>
+  <rect x="729.3" y="140.1" width="18.9" height="200.7" fill="#1f4e78"/>
+  <text x="738.8" y="135.1" font-size="9.5" text-anchor="middle" fill="#102a43">+24.6</text>
+  <text x="728.3" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p02</text>
+  <rect x="764.0" y="340.7" width="18.9" height="24.4" fill="#b23a48"/>
+  <rect x="784.9" y="317.7" width="18.9" height="23.0" fill="#1f4e78"/>
+  <text x="794.3" y="312.7" font-size="9.5" text-anchor="middle" fill="#102a43">+2.8</text>
+  <text x="783.9" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p03</text>
+  <rect x="819.6" y="315.9" width="18.9" height="24.8" fill="#9fb3c8"/>
+  <rect x="840.4" y="298.8" width="18.9" height="42.0" fill="#1f4e78"/>
+  <text x="849.9" y="293.8" font-size="9.5" text-anchor="middle" fill="#102a43">+5.1</text>
+  <text x="839.4" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p04</text>
+  <rect x="875.1" y="321.9" width="18.9" height="18.8" fill="#9fb3c8"/>
+  <rect x="896.0" y="323.6" width="18.9" height="17.2" fill="#1f4e78"/>
+  <text x="905.4" y="318.6" font-size="9.5" text-anchor="middle" fill="#102a43">+2.1</text>
+  <text x="895.0" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p05</text>
+  <rect x="930.7" y="340.7" width="18.9" height="41.5" fill="#b23a48"/>
+  <rect x="951.6" y="301.9" width="18.9" height="38.9" fill="#1f4e78"/>
+  <text x="961.0" y="296.9" font-size="9.5" text-anchor="middle" fill="#102a43">+4.8</text>
+  <text x="950.6" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p06</text>
+  <rect x="986.2" y="337.8" width="18.9" height="3.0" fill="#9fb3c8"/>
+  <rect x="1007.1" y="316.4" width="18.9" height="24.3" fill="#1f4e78"/>
+  <text x="1016.6" y="311.4" font-size="9.5" text-anchor="middle" fill="#102a43">+3.0</text>
+  <text x="1006.1" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p07</text>
+  <rect x="1041.8" y="315.2" width="18.9" height="25.6" fill="#9fb3c8"/>
+  <rect x="1062.7" y="315.0" width="18.9" height="25.7" fill="#1f4e78"/>
+  <text x="1072.1" y="310.0" font-size="9.5" text-anchor="middle" fill="#102a43">+3.2</text>
+  <text x="1061.7" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">p08</text>
+  <rect x="1097.3" y="322.7" width="18.9" height="18.1" fill="#9fb3c8"/>
+  <rect x="1118.2" y="282.7" width="18.9" height="58.0" fill="#1f4e78"/>
+  <text x="1127.7" y="277.7" font-size="9.5" text-anchor="middle" fill="#102a43">+7.1</text>
+  <text x="1117.2" y="422" font-size="11" font-weight="bold" text-anchor="middle" fill="#102a43">ALL</text>
+  <rect x="890" y="108" width="12" height="12" fill="#9fb3c8"/>
+  <text x="908" y="118" font-size="11" fill="#334e68">LOPO-Shared (0d; red if &lt; 0)</text>
+  <rect x="890" y="126" width="12" height="12" fill="#1f4e78"/>
+  <text x="908" y="136" font-size="11" fill="#334e68">Hier-EB Shift (adapted)</text>
+  <text x="36" y="466" font-size="10.5" fill="#627d98">Source: tables/lopo_model_contrasts.csv (skips excluded from primary calibration fit).</text>
+</svg><figcaption>Figure 1: LOPO Cold-Start Calibration and Empirical-Bayes Shrinkage</figcaption></figure>
+<h3>3.3 Adaptation Horizons (<code>0 d -&gt; 14 d -&gt; 30 d -&gt; 60 d -&gt; 153 d</code>) and Monthly Refit</h3>
+<p>Evaluated chronologically on September–December attempts across expanding prefixes of each target&#x27;s April–August records (<code>tables/adaptation_learning_curve.csv</code>, <code>tables/monthly_refit_contrasts.csv</code>; Figure 2), hierarchical logit shrinkage resolves both the cold-start harms and early personal overfitting.</p>
+<p>With full April–August adaptation, <code>hier_eb_shift</code> beats raw confidence in Brier error on every single profile (<code>+0.007112</code> aggregate <code>[+0.006092, +0.008101]</code>): it recovers <code>p02</code> (<code>+0.024597</code>, &delta;&#770;<sub>2</sub> = &minus;0.6345, pulling <i>p</i>(20%) down from <code>0.2529</code> to <code>0.1521</code> so those <code>20%</code> errors are withheld), <code>p03</code> (<code>+0.002822</code>, &delta;&#770;<sub>3</sub> = +0.3993), and <code>p06</code> (<code>+0.004764</code>, &delta;&#770;<sub>6</sub> = +0.5328). Across limited history, unpooled <code>personal_pava</code> loses <code>177</code> marks <code>[−262, −91]</code> against <code>lopo_shared</code> after <code>14</code> days (<code>2,190</code> target attempts combined) because tiny lower bins swing erratically across <code>0.20</code>, whereas <code>hier_eb_shift</code> improves Brier (<code>0.176852</code> vs. <code>0.180931</code>) and gains <code>12</code> marks <code>[+6, +20]</code> at <code>14</code> days, reaching <code>+28</code> <code>[+13, +44]</code> at <code>30</code>, <code>60</code>, and <code>153</code> days. Under monthly expanding refitting, <code>hier_eb_shift</code> maintains <code>+33</code> marks <code>[+13, +54]</code> (Brier reduction <code>+0.004960</code> <code>[+0.004056, +0.005858]</code>) against monthly LOPO compared with <code>+5</code> <code>[−31, +41]</code> for <code>personal_pava</code>.</p>
+<p>Even with lower Brier error on all eight profiles, mark differences between <code>hier_eb_shift</code> and raw confidence retain confidence intervals spanning zero across all three marking schemes (<code>+25</code> <code>[−21, +73]</code> under <code>+4/−1</code>, <code>+47</code> <code>[−13, +109]</code> under <code>+3/−1</code>, <code>+32</code> <code>[−48, +114]</code> under <code>+4/−2</code>). In the test set, <code>24,654</code> of <code>26,489</code> attempts (<code>93.07%</code>) sit at or above <code>60%</code> confidence, leaving only <code>132</code> decision disagreements between <code>hier_eb_shift</code> and raw confidence under <code>+4/−1</code>. In keeping with Van Calster and Vickers&#x27; (2015) threshold framework for net benefit, calibration improvements far from the action cutoff rarely alter submission decisions.</p>
+<figure class="svg-fig"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="480" viewBox="0 0 1180 480" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1180" height="480" fill="#ffffff"/>
+  <text x="36" y="34" font-size="18" font-weight="bold" fill="#102a43">Figure 2. Target Adaptation Horizon Curves and Penalty-Threshold Score Stability</text>
+  <text x="36" y="54" font-size="12" fill="#486581">Strict chronological evaluation on Sep-Dec attempts using only prefixes of each target participant's earlier Apr-Aug data.</text>
+  <text x="85" y="82" font-size="13.5" font-weight="bold" fill="#102a43">A. Sep-Dec Brier Error vs. Target History Horizon</text>
+  <rect x="85" y="96" width="475" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="85" y1="404.2" x2="560" y2="404.2" stroke="#e6edf3"/>
+  <text x="77" y="408.2" font-size="10.5" text-anchor="end" fill="#486581">0.1750</text>
+  <line x1="85" y1="359.8" x2="560" y2="359.8" stroke="#e6edf3"/>
+  <text x="77" y="363.8" font-size="10.5" text-anchor="end" fill="#486581">0.1760</text>
+  <line x1="85" y1="315.3" x2="560" y2="315.3" stroke="#e6edf3"/>
+  <text x="77" y="319.3" font-size="10.5" text-anchor="end" fill="#486581">0.1770</text>
+  <line x1="85" y1="270.8" x2="560" y2="270.8" stroke="#e6edf3"/>
+  <text x="77" y="274.8" font-size="10.5" text-anchor="end" fill="#486581">0.1780</text>
+  <line x1="85" y1="226.3" x2="560" y2="226.3" stroke="#e6edf3"/>
+  <text x="77" y="230.3" font-size="10.5" text-anchor="end" fill="#486581">0.1790</text>
+  <line x1="85" y1="181.9" x2="560" y2="181.9" stroke="#e6edf3"/>
+  <text x="77" y="185.9" font-size="10.5" text-anchor="end" fill="#486581">0.1800</text>
+  <line x1="85" y1="137.4" x2="560" y2="137.4" stroke="#e6edf3"/>
+  <text x="77" y="141.4" font-size="10.5" text-anchor="end" fill="#486581">0.1810</text>
+  <line x1="125.0" y1="96" x2="125.0" y2="406" stroke="#f0f4f8"/>
+  <text x="125.0" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">0d (Cold)</text>
+  <line x1="223.8" y1="96" x2="223.8" y2="406" stroke="#f0f4f8"/>
+  <text x="223.8" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">14d</text>
+  <line x1="322.5" y1="96" x2="322.5" y2="406" stroke="#f0f4f8"/>
+  <text x="322.5" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">30d</text>
+  <line x1="421.2" y1="96" x2="421.2" y2="406" stroke="#f0f4f8"/>
+  <text x="421.2" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">60d</text>
+  <line x1="520.0" y1="96" x2="520.0" y2="406" stroke="#f0f4f8"/>
+  <text x="520.0" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">153d (Apr-Aug)</text>
+  <polyline fill="none" stroke="#627d98" stroke-width="2.0" stroke-dasharray="6,4" points="125.0,140.5 223.8,140.5 322.5,140.5 421.2,140.5 520.0,140.5"/>
+  <circle cx="125.0" cy="140.5" r="3.6" fill="#627d98"/>
+  <circle cx="223.8" cy="140.5" r="3.6" fill="#627d98"/>
+  <circle cx="322.5" cy="140.5" r="3.6" fill="#627d98"/>
+  <circle cx="421.2" cy="140.5" r="3.6" fill="#627d98"/>
+  <circle cx="520.0" cy="140.5" r="3.6" fill="#627d98"/>
+  <polyline fill="none" stroke="#d97706" stroke-width="2.0" stroke-dasharray="5,3" points="125.0,140.5 223.8,212.2 322.5,318.3 421.2,326.5 520.0,348.0"/>
+  <circle cx="125.0" cy="140.5" r="3.6" fill="#d97706"/>
+  <circle cx="223.8" cy="212.2" r="3.6" fill="#d97706"/>
+  <circle cx="322.5" cy="318.3" r="3.6" fill="#d97706"/>
+  <circle cx="421.2" cy="326.5" r="3.6" fill="#d97706"/>
+  <circle cx="520.0" cy="348.0" r="3.6" fill="#d97706"/>
+  <polyline fill="none" stroke="#1f4e78" stroke-width="2.6" points="125.0,140.5 223.8,321.9 322.5,354.5 421.2,353.9 520.0,358.2"/>
+  <circle cx="125.0" cy="140.5" r="3.6" fill="#1f4e78"/>
+  <circle cx="223.8" cy="321.9" r="3.6" fill="#1f4e78"/>
+  <circle cx="322.5" cy="354.5" r="3.6" fill="#1f4e78"/>
+  <circle cx="421.2" cy="353.9" r="3.6" fill="#1f4e78"/>
+  <circle cx="520.0" cy="358.2" r="3.6" fill="#1f4e78"/>
+  <polyline fill="none" stroke="#0b6e4f" stroke-width="2.0" stroke-dasharray="2,3" points="125.0,140.5 223.8,304.0 322.5,351.9 421.2,353.1 520.0,361.5"/>
+  <circle cx="125.0" cy="140.5" r="3.6" fill="#0b6e4f"/>
+  <circle cx="223.8" cy="304.0" r="3.6" fill="#0b6e4f"/>
+  <circle cx="322.5" cy="351.9" r="3.6" fill="#0b6e4f"/>
+  <circle cx="421.2" cy="353.1" r="3.6" fill="#0b6e4f"/>
+  <circle cx="520.0" cy="361.5" r="3.6" fill="#0b6e4f"/>
+  <line x1="385" y1="192" x2="412" y2="192" stroke="#627d98" stroke-width="2.4" stroke-dasharray="6,4"/>
+  <text x="418" y="196" font-size="10.5" fill="#102a43">LOPO-Shared (fixed)</text>
+  <line x1="385" y1="210" x2="412" y2="210" stroke="#d97706" stroke-width="2.4" stroke-dasharray="5,3"/>
+  <text x="418" y="214" font-size="10.5" fill="#102a43">Personal PAVA</text>
+  <line x1="385" y1="228" x2="412" y2="228" stroke="#1f4e78" stroke-width="2.4"/>
+  <text x="418" y="232" font-size="10.5" fill="#102a43">Hier-EB Shift</text>
+  <line x1="385" y1="246" x2="412" y2="246" stroke="#0b6e4f" stroke-width="2.4" stroke-dasharray="2,3"/>
+  <text x="418" y="250" font-size="10.5" fill="#102a43">Hier-EB Platt</text>
+  <text x="640" y="82" font-size="13.5" font-weight="bold" fill="#102a43">B. +4 / -1 Marks Delta vs. LOPO-Shared Across Adaptation &amp; Refit</text>
+  <rect x="640" y="96" width="505" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="640" y1="348.6" x2="1145" y2="348.6" stroke="#e6edf3" stroke-width="1"/>
+  <text x="632" y="352.6" font-size="10.5" text-anchor="end" fill="#486581">-150</text>
+  <line x1="640" y1="284.8" x2="1145" y2="284.8" stroke="#e6edf3" stroke-width="1"/>
+  <text x="632" y="288.8" font-size="10.5" text-anchor="end" fill="#486581">-100</text>
+  <line x1="640" y1="221.0" x2="1145" y2="221.0" stroke="#e6edf3" stroke-width="1"/>
+  <text x="632" y="225.0" font-size="10.5" text-anchor="end" fill="#486581">-50</text>
+  <line x1="640" y1="157.2" x2="1145" y2="157.2" stroke="#334e68" stroke-width="1.4"/>
+  <text x="632" y="161.2" font-size="10.5" text-anchor="end" fill="#486581">+0</text>
+  <rect x="654.8" y="157.2" width="25.2" height="0.0" fill="#d97706" opacity="0.9"/>
+  <text x="667.5" y="152.2" font-size="9.5" text-anchor="middle" fill="#102a43">+0</text>
+  <rect x="684.1" y="157.2" width="25.2" height="0.0" fill="#1f4e78" opacity="0.9"/>
+  <text x="696.7" y="152.2" font-size="9.5" text-anchor="middle" fill="#102a43">+0</text>
+  <text x="682.1" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">0d</text>
+  <rect x="739.0" y="157.2" width="25.2" height="225.8" fill="#d97706" opacity="0.9"/>
+  <text x="751.6" y="395.0" font-size="9.5" text-anchor="middle" fill="#102a43">-177</text>
+  <rect x="768.2" y="141.9" width="25.2" height="15.3" fill="#1f4e78" opacity="0.9"/>
+  <text x="780.9" y="136.9" font-size="9.5" text-anchor="middle" fill="#102a43">+12</text>
+  <text x="766.2" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">14d</text>
+  <rect x="823.2" y="157.2" width="25.2" height="43.4" fill="#d97706" opacity="0.9"/>
+  <text x="835.8" y="212.6" font-size="9.5" text-anchor="middle" fill="#102a43">-34</text>
+  <rect x="852.4" y="121.5" width="25.2" height="35.7" fill="#1f4e78" opacity="0.9"/>
+  <text x="865.0" y="116.5" font-size="9.5" text-anchor="middle" fill="#102a43">+28</text>
+  <text x="850.4" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">30d</text>
+  <rect x="907.3" y="157.2" width="25.2" height="31.9" fill="#d97706" opacity="0.9"/>
+  <text x="920.0" y="201.1" font-size="9.5" text-anchor="middle" fill="#102a43">-25</text>
+  <rect x="936.6" y="121.5" width="25.2" height="35.7" fill="#1f4e78" opacity="0.9"/>
+  <text x="949.2" y="116.5" font-size="9.5" text-anchor="middle" fill="#102a43">+28</text>
+  <text x="934.6" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">60d</text>
+  <rect x="991.5" y="152.1" width="25.2" height="5.1" fill="#d97706" opacity="0.9"/>
+  <text x="1004.1" y="147.1" font-size="9.5" text-anchor="middle" fill="#102a43">+4</text>
+  <rect x="1020.8" y="121.5" width="25.2" height="35.7" fill="#1f4e78" opacity="0.9"/>
+  <text x="1033.4" y="116.5" font-size="9.5" text-anchor="middle" fill="#102a43">+28</text>
+  <text x="1018.8" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">153d</text>
+  <rect x="1075.7" y="150.9" width="25.2" height="6.4" fill="#d97706" opacity="0.9"/>
+  <text x="1088.3" y="145.9" font-size="9.5" text-anchor="middle" fill="#102a43">+5</text>
+  <rect x="1104.9" y="115.1" width="25.2" height="42.1" fill="#1f4e78" opacity="0.9"/>
+  <text x="1117.5" y="110.1" font-size="9.5" text-anchor="middle" fill="#102a43">+33</text>
+  <text x="1102.9" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">Monthly Refit</text>
+  <rect x="825" y="352" width="12" height="12" fill="#d97706"/>
+  <text x="843" y="362" font-size="10.5" fill="#334e68">Personal PAVA</text>
+  <rect x="825" y="372" width="12" height="12" fill="#1f4e78"/>
+  <text x="843" y="382" font-size="10.5" fill="#334e68">Hier-EB Shift</text>
+  <text x="36" y="466" font-size="10.5" fill="#627d98">All bars compare with the seven-peer model under the corresponding schedule. See the tables for paired intervals.</text>
+</svg><figcaption>Figure 2: Adaptation Learning Curves and Threshold Mark Stability</figcaption></figure>
+<h3>3.4 Per-Profile Breakdown (<code>p01</code>–<code>p08</code>)</h3>
+<p>Table 2 reports training/test attempt counts, fitted logit offsets, Brier reductions, and <code>+4 / −1</code> mark differences relative to raw confidence (<code>tables/hierarchical_params.csv</code>, <code>tables/lopo_model_contrasts.csv</code>):</p>
+<table><thead><tr>
+<th>Profile</th>
+<th>Apr–Aug / Sep–Dec N</th>
+<th>Shift &delta;&#770;<sub><i>k</i></sub></th>
+<th>LOPO vs. Raw Brier Δ [95% CI]</th>
+<th>LOPO Marks [CI]</th>
+<th>Hier-EB Shift vs. Raw Brier Δ [95% CI]</th>
+<th>Shift Marks [CI]</th>
+</tr></thead><tbody>
+<tr>
+<td>p01</td>
+<td class="num">5,343 / 3,722</td>
+<td class="num">−0.1518</td>
+<td class="num">+0.005237 [+0.003858, +0.006641]</td>
+<td class="num">−3 [−14, +10]</td>
+<td class="num">+0.006096 [+0.004020, +0.008257]</td>
+<td class="num">−3 [−14, +10]</td>
+</tr>
+<tr>
+<td>p02</td>
+<td class="num">4,675 / 4,116</td>
+<td class="num">−0.6345</td>
+<td class="num">+0.007853 [+0.006439, +0.009298]</td>
+<td class="num"><strong>−12 [−19, −6]</strong></td>
+<td class="num">+0.024597 [+0.019435, +0.029614]</td>
+<td class="num">+16 [−2, +31]</td>
+</tr>
+<tr>
+<td>p03</td>
+<td class="num">4,412 / 2,748</td>
+<td class="num">+0.3993</td>
+<td class="num"><strong>−0.002996 [−0.004593, −0.001346]</strong></td>
+<td class="num">−2 [−5, 0]</td>
+<td class="num">+0.002822 [+0.001336, +0.004251]</td>
+<td class="num">−2 [−5, 0]</td>
+</tr>
+<tr>
+<td>p04</td>
+<td class="num">3,881 / 3,055</td>
+<td class="num">−0.2107</td>
+<td class="num">+0.003042 [+0.001922, +0.004084]</td>
+<td class="num">−8 [−28, +12]</td>
+<td class="num">+0.005144 [+0.002905, +0.007410]</td>
+<td class="num">−8 [−28, +12]</td>
+</tr>
+<tr>
+<td>p05</td>
+<td class="num">3,843 / 2,895</td>
+<td class="num">−0.0400</td>
+<td class="num">+0.002303 [+0.000862, +0.003708]</td>
+<td class="num">+19 [−9, +50]</td>
+<td class="num">+0.002104 [+0.000421, +0.003707]</td>
+<td class="num">+19 [−9, +50]</td>
+</tr>
+<tr>
+<td>p06</td>
+<td class="num">3,907 / 2,592</td>
+<td class="num">+0.5328</td>
+<td class="num"><strong>−0.005081 [−0.006494, −0.003635]</strong></td>
+<td class="num">+10 [−8, +31]</td>
+<td class="num">+0.004764 [+0.002173, +0.007302]</td>
+<td class="num">+10 [−8, +31]</td>
+</tr>
+<tr>
+<td>p07</td>
+<td class="num">5,147 / 3,867</td>
+<td class="num">+0.4040</td>
+<td class="num">+0.000362 [−0.000921, +0.001781]</td>
+<td class="num">−4 [−8, 0]</td>
+<td class="num">+0.002982 [+0.001870, +0.004064]</td>
+<td class="num">−4 [−8, 0]</td>
+</tr>
+<tr>
+<td>p08</td>
+<td class="num">5,676 / 3,494</td>
+<td class="num">+0.0045</td>
+<td class="num">+0.003133 [+0.001734, +0.004755]</td>
+<td class="num">−3 [−7, 0]</td>
+<td class="num">+0.003156 [+0.001773, +0.004766]</td>
+<td class="num">−3 [−7, 0]</td>
+</tr>
+<tr>
+<td><strong>ALL</strong></td>
+<td class="num"><strong>36,884 / 26,489</strong></td>
+<td class="num">—</td>
+<td class="num">+0.002217 [+0.001713, +0.002725]</td>
+<td class="num">−3 [−48, +43]</td>
+<td class="num"><strong>+0.007112 [+0.006092, +0.008101]</strong></td>
+<td class="num">+25 [−21, +73]</td>
+</tr>
+</tbody></table>
+<hr/>
+<h2>4. Consecutive-Gap Timing Sensitivity</h2>
+<p>Because <code>solve_sec</code> has <code>3,100</code> missing entries, consecutive timestamp differences were recomputed within <code>(participant_id, set, practice_date)</code> blocks (<code>tables/timing_gap_audit.csv</code>, <code>tables/timing_cutoff_sensitivity.csv</code>, <code>tables/timing_regression_sensitivity.csv</code>; Figure 3A). After <code>1,583</code> set-date starts without predecessor timestamps, <code>74,967</code> positive consecutive gaps occur, including <code>10,767</code> non-sequential <code>Q</code>-order steps (<code>367</code> downward jumps) and <code>1,517</code> gaps above <code>1,200 s</code> (up to <code>20,970.2 s ≈ 5.8 h</code>, consistent with sitting breaks).</p>
+<table><thead><tr>
+<th>Cutoff (<code>&lt;=</code>)</th>
+<th>Retained <code>Attempt</code></th>
+<th><code>ALL</code> Coverage (<code>% of 76,550</code>)</th>
+<th>Attempt Medians (<code>Maths</code> / <code>Physics</code> / <code>Chemistry</code>)</th>
+<th>Skip Median (<code>ALL</code>)</th>
+<th>Adjusted &beta;&#770;<sub>log(gap)</sub> (<code>SE</code>, <code>z</code>)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>5 min (300 s)</code></td>
+<td class="num"><code>52,719</code></td>
+<td class="num"><code>84.81%</code> (<code>64,919</code>)</td>
+<td class="num"><code>162.2</code> / <code>153.5</code> / <code>114.2 s</code></td>
+<td class="num"><code>84.6 s</code></td>
+<td class="num"><code>-0.0179</code> (<code>0.0233</code>, <code>z = -0.77</code>)</td>
+</tr>
+<tr>
+<td><code>10 min (600 s)</code></td>
+<td class="num"><code>60,198</code></td>
+<td class="num"><code>95.17%</code> (<code>72,850</code>)</td>
+<td class="num"><code>183.4</code> / <code>169.6</code> / <code>118.8 s</code></td>
+<td class="num"><code>86.7 s</code></td>
+<td class="num"><code>-0.0259</code> (<code>0.0186</code>, <code>z = -1.39</code>)</td>
+</tr>
+<tr>
+<td><code>15 min (900 s)</code></td>
+<td class="num"><code>60,729</code></td>
+<td class="num"><code>95.87%</code> (<code>73,392</code>)</td>
+<td class="num"><code>185.2</code> / <code>170.8</code> / <code>119.0 s</code></td>
+<td class="num"><code>86.7 s</code></td>
+<td class="num"><code>-0.0328</code> (<code>0.0181</code>, <code>z = -1.81</code>)</td>
+</tr>
+<tr>
+<td><code>20 min (1,200 s)</code></td>
+<td class="num"><code>60,787</code></td>
+<td class="num"><code>95.95%</code> (<code>73,450</code>)</td>
+<td class="num"><code>185.4</code> / <code>170.9</code> / <code>119.0 s</code></td>
+<td class="num"><code>86.7 s</code></td>
+<td class="num"><code>-0.0323</code> (<code>0.0180</code>, <code>z = -1.79</code>)</td>
+</tr>
+<tr>
+<td><code>Unrestricted</code></td>
+<td class="num"><code>62,052</code></td>
+<td class="num"><code>97.93%</code> (<code>74,967</code>)</td>
+<td class="num"><code>188.3</code> / <code>173.0</code> / <code>121.1 s</code></td>
+<td class="num"><code>88.0 s</code></td>
+<td class="num"><code>-0.0146</code> (<code>0.0130</code>, <code>z = -1.12</code>)</td>
+</tr>
+</tbody></table>
+<p>At the 20-minute cutoff, median gaps are <code>86.7 s</code> for skips and <code>157.4 s</code> for attempts (<code>Maths &gt; Physics &gt; Chemistry</code>). In a logistic model adjusting linearly for confidence per ten percentage points alongside subject and profile indicators, all five unclustered 95% Wald intervals include zero (<code>max |z| = 1.81</code>). Because gaps mix active problem solving with breaks, item difficulty, and logging delays, observational duration differences neither rule out a time effect nor isolate an online stopping signal.</p>
+<hr/>
+<h2>5. Excluded Skips, Provenance Limits, and Manski Bounds</h2>
+<p>All <code>13,177</code> skipped rows (<code>17.21%</code>) were excluded from model fitting and audited separately (<code>tables/skip_descriptive_counts.csv</code>, <code>tables/skip_manski_bounds.csv</code>, <code>tables/skip_conditional_scenarios.csv</code>; Figure 3B). Skipping concentrates heavily at low confidence: <code>94.67%</code> (<code>675/713</code>) at <code>0%</code>, <code>85.72%</code> (<code>1,753/2,045</code>) at <code>20%</code>, <code>80.37%</code> (<code>2,809/3,495</code>) at <code>25%</code>, and <code>64.73%</code> (<code>6,663/10,294</code>) at <code>40%</code>, compared with <code>5.86%</code> (<code>60%</code>), <code>0.74%</code> (<code>80%</code>), and <code>0.00%</code> (<code>100%</code>). Although every skip row records <code>answer</code>, <code>key</code>, <code>confidence</code>, and <code>result</code> fields (<code>3,294</code> match the key, <code>24.998%</code> rounding to <code>25.00%</code>, with zero overlap against an earlier <code>11,380</code>-row archive), the logs contain no timestamp proving when skip choices were recorded relative to day-end solution checking (<code>tables/skip_provenance.csv</code>). I therefore treat skip correctness as unknown.</p>
+<p>Worst-to-best Manski (1990) bounds place true full-pool accuracy between <code>59.06%</code> and <code>76.28%</code> (<code>17.21 pp</code> width around the <code>71.34%</code> attempt accuracy). At <code>40%</code> confidence (<code>3,631</code> attempts, <code>6,663</code> skips), attempt accuracy (<code>41.64%</code>) sits inside a <code>64.73 pp</code> interval (<code>[14.69%, 79.42%]</code>), widening to <code>[3.28%, 89.00%]</code> at <code>20%</code>. Under <code>+4/−1</code> ignoring opportunity time cost, forcing all <code>13,177</code> skips ranges from <code>−13,177.0</code> marks (<i>p</i> = 0%) and <code>−3,294.3</code> (<i>p</i> = 15%) to <code>+3,294.2</code> (<code>25%</code> random guessing), <code>+4,183.9</code> (<code>70%</code> of profile attempt rate, using <code>25%</code> fallback on <code>62</code> skips without matching cells), and <code>+11,624.3</code> (missing at random = <code>37.64%</code>), whereas under <code>+4/−2</code>, <code>25%</code> guessing loses <code>6,588.5</code> marks. Attempt-only records therefore cannot establish an optimal policy below <code>60%</code> confidence.</p>
+<figure class="svg-fig"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="480" viewBox="0 0 1180 480" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1180" height="480" fill="#ffffff"/>
+  <text x="36" y="34" font-size="18" font-weight="bold" fill="#102a43">Figure 3. Timing Cutoff Sensitivity and Manski Identification Bounds on Omitted Skips</text>
+  <text x="36" y="54" font-size="12" fill="#486581">Left: Attempt median gap by subject across positive consecutive-gap cutoffs (within participant, set, date). Right: Attempt-only accuracy vs. worst/best bounds including skips.</text>
+  <text x="80" y="82" font-size="13.5" font-weight="bold" fill="#102a43">A. Attempt Median Consecutive Gap (s) Across Cutoffs</text>
+  <rect x="80" y="96" width="470" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="80" y1="406.0" x2="550" y2="406.0" stroke="#e6edf3"/>
+  <text x="72" y="410.0" font-size="10.5" text-anchor="end" fill="#486581">80s</text>
+  <line x1="80" y1="363.2" x2="550" y2="363.2" stroke="#e6edf3"/>
+  <text x="72" y="367.2" font-size="10.5" text-anchor="end" fill="#486581">100s</text>
+  <line x1="80" y1="320.5" x2="550" y2="320.5" stroke="#e6edf3"/>
+  <text x="72" y="324.5" font-size="10.5" text-anchor="end" fill="#486581">120s</text>
+  <line x1="80" y1="277.7" x2="550" y2="277.7" stroke="#e6edf3"/>
+  <text x="72" y="281.7" font-size="10.5" text-anchor="end" fill="#486581">140s</text>
+  <line x1="80" y1="235.0" x2="550" y2="235.0" stroke="#e6edf3"/>
+  <text x="72" y="239.0" font-size="10.5" text-anchor="end" fill="#486581">160s</text>
+  <line x1="80" y1="192.2" x2="550" y2="192.2" stroke="#e6edf3"/>
+  <text x="72" y="196.2" font-size="10.5" text-anchor="end" fill="#486581">180s</text>
+  <line x1="80" y1="149.4" x2="550" y2="149.4" stroke="#e6edf3"/>
+  <text x="72" y="153.4" font-size="10.5" text-anchor="end" fill="#486581">200s</text>
+  <line x1="80" y1="106.7" x2="550" y2="106.7" stroke="#e6edf3"/>
+  <text x="72" y="110.7" font-size="10.5" text-anchor="end" fill="#486581">220s</text>
+  <line x1="125.0" y1="96" x2="125.0" y2="406" stroke="#f0f4f8"/>
+  <text x="125.0" y="422" font-size="10.5" text-anchor="middle" fill="#102a43">5 min</text>
+  <text x="125.0" y="436" font-size="9" text-anchor="middle" fill="#627d98">(84.81%)</text>
+  <line x1="220.0" y1="96" x2="220.0" y2="406" stroke="#f0f4f8"/>
+  <text x="220.0" y="422" font-size="10.5" text-anchor="middle" fill="#102a43">10 min</text>
+  <text x="220.0" y="436" font-size="9" text-anchor="middle" fill="#627d98">(95.17%)</text>
+  <line x1="315.0" y1="96" x2="315.0" y2="406" stroke="#f0f4f8"/>
+  <text x="315.0" y="422" font-size="10.5" text-anchor="middle" fill="#102a43">15 min</text>
+  <text x="315.0" y="436" font-size="9" text-anchor="middle" fill="#627d98">(95.87%)</text>
+  <line x1="410.0" y1="96" x2="410.0" y2="406" stroke="#f0f4f8"/>
+  <text x="410.0" y="422" font-size="10.5" text-anchor="middle" fill="#102a43">20 min</text>
+  <text x="410.0" y="436" font-size="9" text-anchor="middle" fill="#627d98">(95.95%)</text>
+  <line x1="505.0" y1="96" x2="505.0" y2="406" stroke="#f0f4f8"/>
+  <text x="505.0" y="422" font-size="10.5" text-anchor="middle" fill="#102a43">Unrest.</text>
+  <text x="505.0" y="436" font-size="9" text-anchor="middle" fill="#627d98">(97.93%)</text>
+  <polyline fill="none" stroke="#1f4e78" stroke-width="2.4" points="125.0,230.3 220.0,184.9 315.0,181.1 410.0,180.7 505.0,174.5"/>
+  <circle cx="125.0" cy="230.3" r="3.8" fill="#1f4e78"/>
+  <circle cx="220.0" cy="184.9" r="3.8" fill="#1f4e78"/>
+  <circle cx="315.0" cy="181.1" r="3.8" fill="#1f4e78"/>
+  <circle cx="410.0" cy="180.7" r="3.8" fill="#1f4e78"/>
+  <circle cx="505.0" cy="174.5" r="3.8" fill="#1f4e78"/>
+  <polyline fill="none" stroke="#0b6e4f" stroke-width="2.4" points="125.0,248.9 220.0,214.4 315.0,211.9 410.0,211.7 505.0,207.2"/>
+  <circle cx="125.0" cy="248.9" r="3.8" fill="#0b6e4f"/>
+  <circle cx="220.0" cy="214.4" r="3.8" fill="#0b6e4f"/>
+  <circle cx="315.0" cy="211.9" r="3.8" fill="#0b6e4f"/>
+  <circle cx="410.0" cy="211.7" r="3.8" fill="#0b6e4f"/>
+  <circle cx="505.0" cy="207.2" r="3.8" fill="#0b6e4f"/>
+  <polyline fill="none" stroke="#d97706" stroke-width="2.4" points="125.0,332.9 220.0,323.0 315.0,322.6 410.0,322.6 505.0,318.1"/>
+  <circle cx="125.0" cy="332.9" r="3.8" fill="#d97706"/>
+  <circle cx="220.0" cy="323.0" r="3.8" fill="#d97706"/>
+  <circle cx="315.0" cy="322.6" r="3.8" fill="#d97706"/>
+  <circle cx="410.0" cy="322.6" r="3.8" fill="#d97706"/>
+  <circle cx="505.0" cy="318.1" r="3.8" fill="#d97706"/>
+  <line x1="98" y1="114" x2="122" y2="114" stroke="#1f4e78" stroke-width="2.4"/>
+  <text x="128" y="118" font-size="11" fill="#102a43">Maths</text>
+  <line x1="213" y1="114" x2="237" y2="114" stroke="#0b6e4f" stroke-width="2.4"/>
+  <text x="243" y="118" font-size="11" fill="#102a43">Physics</text>
+  <line x1="328" y1="114" x2="352" y2="114" stroke="#d97706" stroke-width="2.4"/>
+  <text x="358" y="118" font-size="11" fill="#102a43">Chemistry</text>
+  <rect x="94" y="356" width="442" height="38" rx="4" fill="#f0f4f8" stroke="#bcccdc"/>
+  <text x="104" y="374" font-size="10.5" font-weight="bold" fill="#102a43">Confidence-adjusted log(gap) effect on accuracy across all cutoffs:</text>
+  <text x="104" y="389" font-size="10.5" fill="#334e68">Largest absolute model-based z statistic = 1.81</text>
+  <text x="640" y="82" font-size="13.5" font-weight="bold" fill="#102a43">B. Observed Accuracy vs. Manski Bounds Including Skips (%)</text>
+  <rect x="640" y="96" width="505" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="640" y1="406.0" x2="1145" y2="406.0" stroke="#e6edf3"/>
+  <text x="632" y="410.0" font-size="10.5" text-anchor="end" fill="#486581">0%</text>
+  <line x1="640" y1="344.0" x2="1145" y2="344.0" stroke="#e6edf3"/>
+  <text x="632" y="348.0" font-size="10.5" text-anchor="end" fill="#486581">20%</text>
+  <line x1="640" y1="282.0" x2="1145" y2="282.0" stroke="#e6edf3"/>
+  <text x="632" y="286.0" font-size="10.5" text-anchor="end" fill="#486581">40%</text>
+  <line x1="640" y1="220.0" x2="1145" y2="220.0" stroke="#e6edf3"/>
+  <text x="632" y="224.0" font-size="10.5" text-anchor="end" fill="#486581">60%</text>
+  <line x1="640" y1="158.0" x2="1145" y2="158.0" stroke="#e6edf3"/>
+  <text x="632" y="162.0" font-size="10.5" text-anchor="end" fill="#486581">80%</text>
+  <line x1="640" y1="96.0" x2="1145" y2="96.0" stroke="#e6edf3"/>
+  <text x="632" y="100.0" font-size="10.5" text-anchor="end" fill="#486581">100%</text>
+  <rect x="657.6" y="110.4" width="28" height="293.5" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="671.6" cy="365.2" r="5" fill="#1f4e78"/>
+  <polygon points="671.6,325.5 676.6,330.5 671.6,335.5 666.6,330.5" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="671.6" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">0%</text>
+  <text x="671.6" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=95pp</text>
+  <rect x="720.7" y="130.1" width="28" height="265.7" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="734.7" cy="334.9" r="5" fill="#1f4e78"/>
+  <polygon points="734.7,324.4 739.7,329.4 734.7,334.4 729.7,329.4" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="734.7" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">20%</text>
+  <text x="734.7" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=86pp</text>
+  <rect x="783.8" y="139.4" width="28" height="249.1" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="797.8" cy="317.0" r="5" fill="#1f4e78"/>
+  <polygon points="797.8,321.2 802.8,326.2 797.8,331.2 792.8,326.2" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="797.8" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">25%</text>
+  <text x="797.8" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=80pp</text>
+  <rect x="846.9" y="159.8" width="28" height="200.7" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="860.9" cy="276.9" r="5" fill="#1f4e78"/>
+  <polygon points="860.9,305.3 865.9,310.3 860.9,315.3 855.9,310.3" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="860.9" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">40%</text>
+  <text x="860.9" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=65pp</text>
+  <rect x="910.1" y="220.2" width="28" height="18.2" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="924.1" cy="228.0" r="5" fill="#1f4e78"/>
+  <polygon points="924.1,228.9 929.1,233.9 924.1,238.9 919.1,233.9" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="924.1" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">60%</text>
+  <text x="924.1" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=6pp</text>
+  <rect x="973.2" y="170.3" width="28" height="2.3" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="987.2" cy="170.8" r="5" fill="#1f4e78"/>
+  <polygon points="987.2,167.0 992.2,172.0 987.2,177.0 982.2,172.0" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="987.2" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">80%</text>
+  <text x="987.2" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=1pp</text>
+  <rect x="1036.3" y="126.7" width="28" height="0.0" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="1050.3" cy="126.7" r="5" fill="#1f4e78"/>
+  <polygon points="1050.3,121.7 1055.3,126.7 1050.3,131.7 1045.3,126.7" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="1050.3" y="422" font-size="11" font-weight="normal" text-anchor="middle" fill="#102a43">100%</text>
+  <text x="1050.3" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=0pp</text>
+  <rect x="1099.4" y="169.5" width="28" height="53.4" fill="#bcccdc" opacity="0.65" stroke="#829ab1"/>
+  <circle cx="1113.4" cy="184.8" r="5" fill="#1f4e78"/>
+  <polygon points="1113.4,204.6 1118.4,209.6 1113.4,214.6 1108.4,209.6" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="1113.4" y="422" font-size="11" font-weight="bold" text-anchor="middle" fill="#102a43">ALL</text>
+  <text x="1113.4" y="436" font-size="9" text-anchor="middle" fill="#627d98">w=17pp</text>
+  <rect x="900" y="349" width="12" height="12" fill="#bcccdc" stroke="#829ab1"/>
+  <text x="918" y="359" font-size="10.5" fill="#334e68">Worst-to-best Manski interval (width w in pp)</text>
+  <circle cx="906" cy="373" r="4.5" fill="#1f4e78"/>
+  <text x="918" y="377" font-size="10.5" fill="#334e68">Observed attempt-only accuracy</text>
+  <polygon points="906,386 911,391 906,396 901,391" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+  <text x="918" y="395" font-size="10.5" fill="#334e68">Total rate if skips equal 25% random chance</text>
+  <text x="36" y="466" font-size="10.5" fill="#627d98">Source: timing_cutoff_sensitivity.csv &amp; skip_manski_bounds.csv. Bracketed numbers under cutoffs are % of all rows retained.</text>
+</svg><figcaption>Figure 3: Timing Cutoff Sensitivity and Manski Identification Bounds on Omitted Skips</figcaption></figure>
+<hr/>
+<h2>6. Proposed Prospective Fixed-Budget Checkpoint Experiment (Not Executed)</h2>
+<h3>6.1 Protocol Requirements</h3>
+<p>Because observational logs cannot separate initial confidence from marginal progress, <a href="../research/PROSPECTIVE_PILOT_PROTOCOL.md">the prospective protocol</a> specifies a randomized fixed-budget design addressing the missing controls in earlier browser practice logs (Figure 4). Each session draws from an unseen <code>70</code>-item JEE-level bank (<code>75 s</code> baseline per item <code>≈ 48</code> initial items) under a non-resettable <code>3,600 s</code> countdown so saved time buys additional unseen questions. At checkpoint lock (<code>75 s</code> or first readiness cue), the interface locks <code>canonical_item_id</code>, <code>prior_seen</code>, <code>already_finished</code>, provisional answer <i>A</i><sub>0</sub> (scoring latent baseline <i>Y</i><sub>0</sub> upon day-end grading), <code>provisional_decision</code>, <i>C</i><sub>now</sub>, binary <code>next_step</code> (<code>Yes</code>/<code>No</code>), and numerical forecast <i>P</i><sub>60</sub> <em>before</em> concealed block randomization assigns <code>30% Move On</code> vs. <code>70% Up to +60 s</code> on the same running clock. A counterbalanced crossover session then compares fixed-budget total marks including negative penalties and unreached end items.</p>
+<h3>6.2 Model-Based Power and UI-Tax Design Simulations</h3>
+<p>All figures in this section come from Monte Carlo design code (<code>prospective_power.py</code>) under explicit modeling assumptions, not empirical data. Across <code>3,000</code> simulated checkpoints (<code>2/3</code> borderline items with baseline accuracy <code>0.35</code>, <code>4%</code> right-to-wrong slip, <code>30/70</code> assignment), comparing independent arms detects a <code>20 pp</code> (<code>15 pp</code>) <code>next_step</code> interaction with only <code>30.8%</code> (<code>19.6%</code>) power at <code>N = 350</code> checkpoints and <code>40.6%</code> (<code>25.0%</code>) at <code>N = 500</code>. Pre-locking provisional answer <i>A</i><sub>0</sub> enables paired within-trial comparison (&Delta;<i>Y</i> = <i>Y</i><sub>1</sub> &minus; <i>Y</i><sub>0</sub>), lifting power to <code>91.9%</code> (<code>65.8%</code>) at <code>N = 350</code> and <code>98.1%</code> (<code>79.8%</code>) at <code>N = 500</code>.</p>
+<p>Across <code>2,000</code> matched <code>70</code>-item banks under a <code>3,600 s</code> clock (<code>prospective_budget_sim.csv</code>), uniform <code>75 s</code> stopping reaches <code>48</code> items for <code>87.59</code> expected marks while always continuing <code>+60 s</code> reaches only <code>27</code> items for <code>65.00</code> marks. Paying a <code>10 s</code> UI forecast overhead yields <code>79.48</code> marks across all items and <code>82.36</code> selectively (<code>C &lt; 75%</code>), while a <code>5 s</code> selective forecast scores <code>85.37</code>—all trailing uniform stopping due to missed tail questions. A <code>2 s</code> binary <code>next_step</code> tap scores <code>88.90</code> marks versus <code>90.18</code> for a greedy true-lift rule (<code>greedy_true_gain</code>, which is greedy rather than session-optimal and accesses latent item probabilities). Note that <code>N</code> counts all checkpoints prior to eligibility filtering, simulations assume independent items and unadjusted interaction tests, and no preregistration has yet been filed.</p>
+<figure class="svg-fig"><svg xmlns="http://www.w3.org/2000/svg" width="1180" height="480" viewBox="0 0 1180 480" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1180" height="480" fill="#ffffff"/>
+  <text x="36" y="34" font-size="18" font-weight="bold" fill="#102a43">Figure 4. Proposed Prospective Checkpoint Power and Model-Based Fixed-Budget Simulation</text>
+  <text x="36" y="54" font-size="12" fill="#486581">Design Calculations Only (Not Empirical Data). Left: Concealed 30/70 checkpoint trial power. Right: Simulated 3,600s session score across UI tax and rules.</text>
+  <text x="80" y="82" font-size="13.5" font-weight="bold" fill="#102a43">A. Checkpoint Interaction Power vs. Total Checkpoints N</text>
+  <rect x="80" y="96" width="465" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="80" y1="406.0" x2="545" y2="406.0" stroke="#e6edf3"/>
+  <text x="72" y="410.0" font-size="10.5" text-anchor="end" fill="#486581">0%</text>
+  <line x1="80" y1="354.3" x2="545" y2="354.3" stroke="#e6edf3"/>
+  <text x="72" y="358.3" font-size="10.5" text-anchor="end" fill="#486581">20%</text>
+  <line x1="80" y1="302.7" x2="545" y2="302.7" stroke="#e6edf3"/>
+  <text x="72" y="306.7" font-size="10.5" text-anchor="end" fill="#486581">40%</text>
+  <line x1="80" y1="251.0" x2="545" y2="251.0" stroke="#e6edf3"/>
+  <text x="72" y="255.0" font-size="10.5" text-anchor="end" fill="#486581">60%</text>
+  <line x1="80" y1="199.3" x2="545" y2="199.3" stroke="#b23a48" stroke-dasharray="5,4"/>
+  <text x="72" y="203.3" font-size="10.5" text-anchor="end" fill="#486581">80%</text>
+  <line x1="80" y1="147.7" x2="545" y2="147.7" stroke="#e6edf3"/>
+  <text x="72" y="151.7" font-size="10.5" text-anchor="end" fill="#486581">100%</text>
+  <text x="110.0" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">120</text>
+  <text x="157.6" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">200</text>
+  <text x="247.0" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">350</text>
+  <text x="336.3" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">500</text>
+  <text x="515.0" y="424" font-size="10.5" text-anchor="middle" fill="#102a43">800</text>
+  <polyline fill="none" stroke="#1f4e78" stroke-width="2.3" points="110.0,275.3 157.6,221.5 247.0,168.6 336.3,152.6 515.0,147.9"/>
+  <circle cx="110.0" cy="275.3" r="3.5" fill="#1f4e78"/>
+  <circle cx="157.6" cy="221.5" r="3.5" fill="#1f4e78"/>
+  <circle cx="247.0" cy="168.6" r="3.5" fill="#1f4e78"/>
+  <circle cx="336.3" cy="152.6" r="3.5" fill="#1f4e78"/>
+  <circle cx="515.0" cy="147.9" r="3.5" fill="#1f4e78"/>
+  <polyline fill="none" stroke="#0b6e4f" stroke-width="2.3" points="110.0,330.8 157.6,297.0 247.0,236.0 336.3,199.9 515.0,160.8"/>
+  <circle cx="110.0" cy="330.8" r="3.5" fill="#0b6e4f"/>
+  <circle cx="157.6" cy="297.0" r="3.5" fill="#0b6e4f"/>
+  <circle cx="247.0" cy="236.0" r="3.5" fill="#0b6e4f"/>
+  <circle cx="336.3" cy="199.9" r="3.5" fill="#0b6e4f"/>
+  <circle cx="515.0" cy="160.8" r="3.5" fill="#0b6e4f"/>
+  <polyline fill="none" stroke="#d97706" stroke-width="2.3" stroke-dasharray="5,4" points="110.0,365.7 157.6,348.4 247.0,326.4 336.3,301.1 515.0,250.7"/>
+  <circle cx="110.0" cy="365.7" r="3.5" fill="#d97706"/>
+  <circle cx="157.6" cy="348.4" r="3.5" fill="#d97706"/>
+  <circle cx="247.0" cy="326.4" r="3.5" fill="#d97706"/>
+  <circle cx="336.3" cy="301.1" r="3.5" fill="#d97706"/>
+  <circle cx="515.0" cy="250.7" r="3.5" fill="#d97706"/>
+  <polyline fill="none" stroke="#b23a48" stroke-width="2.3" stroke-dasharray="5,4" points="110.0,376.0 157.6,365.7 247.0,355.4 336.3,341.4 515.0,308.4"/>
+  <circle cx="110.0" cy="376.0" r="3.5" fill="#b23a48"/>
+  <circle cx="157.6" cy="365.7" r="3.5" fill="#b23a48"/>
+  <circle cx="247.0" cy="355.4" r="3.5" fill="#b23a48"/>
+  <circle cx="336.3" cy="341.4" r="3.5" fill="#b23a48"/>
+  <circle cx="515.0" cy="308.4" r="3.5" fill="#b23a48"/>
+  <line x1="94" y1="114" x2="118" y2="114" stroke="#1f4e78" stroke-width="2.3"/>
+  <text x="124" y="118" font-size="10.5" fill="#102a43">Within-trial Delta Y (20 pp)</text>
+  <line x1="94" y1="131" x2="118" y2="131" stroke="#0b6e4f" stroke-width="2.3"/>
+  <text x="124" y="135" font-size="10.5" fill="#102a43">Within-trial Delta Y (15 pp)</text>
+  <line x1="319" y1="114" x2="343" y2="114" stroke="#d97706" stroke-width="2.3" stroke-dasharray="5,4"/>
+  <text x="349" y="118" font-size="10.5" fill="#102a43">Between-arm only (20 pp)</text>
+  <line x1="319" y1="131" x2="343" y2="131" stroke="#b23a48" stroke-width="2.3" stroke-dasharray="5,4"/>
+  <text x="349" y="135" font-size="10.5" fill="#102a43">Between-arm only (15 pp)</text>
+  <text x="650" y="82" font-size="13.5" font-weight="bold" fill="#102a43">B. Model-Based 3,600s Expected Marks (UI-Tax Frontier)</text>
+  <rect x="785" y="96" width="360" height="310" fill="#fbfdff" stroke="#d9e2ec"/>
+  <line x1="785.0" y1="96" x2="785.0" y2="406" stroke="#e6edf3"/>
+  <text x="785.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">0</text>
+  <line x1="857.0" y1="96" x2="857.0" y2="406" stroke="#e6edf3"/>
+  <text x="857.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">20</text>
+  <line x1="929.0" y1="96" x2="929.0" y2="406" stroke="#e6edf3"/>
+  <text x="929.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">40</text>
+  <line x1="1001.0" y1="96" x2="1001.0" y2="406" stroke="#e6edf3"/>
+  <text x="1001.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">60</text>
+  <line x1="1073.0" y1="96" x2="1073.0" y2="406" stroke="#e6edf3"/>
+  <text x="1073.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">80</text>
+  <line x1="1145.0" y1="96" x2="1145.0" y2="406" stroke="#e6edf3"/>
+  <text x="1145.0" y="422" font-size="10.5" text-anchor="middle" fill="#486581">100</text>
+  <line x1="1100.3" y1="96" x2="1100.3" y2="406" stroke="#334e68" stroke-dasharray="4,3"/>
+  <rect x="785.0" y="104.1" width="234.0" height="22.5" fill="#b23a48" opacity="0.88"/>
+  <text x="777" y="119.4" font-size="10.5" text-anchor="end" fill="#102a43">Always +60s (0s tax)</text>
+  <text x="1024.0" y="119.4" font-size="10" font-weight="bold" fill="#102a43">65.00</text>
+  <rect x="785.0" y="142.9" width="286.1" height="22.5" fill="#b23a48" opacity="0.88"/>
+  <text x="777" y="158.1" font-size="10.5" text-anchor="end" fill="#102a43">Forecast all items (10s tax)</text>
+  <text x="1076.1" y="158.1" font-size="10" font-weight="bold" fill="#102a43">79.48</text>
+  <rect x="785.0" y="181.6" width="292.0" height="22.5" fill="#b23a48" opacity="0.88"/>
+  <text x="777" y="196.9" font-size="10.5" text-anchor="end" fill="#102a43">Conf band 20-65% (0s tax)</text>
+  <text x="1082.0" y="196.9" font-size="10" font-weight="bold" fill="#102a43">81.10</text>
+  <rect x="785.0" y="220.4" width="296.5" height="22.5" fill="#b23a48" opacity="0.88"/>
+  <text x="777" y="235.6" font-size="10.5" text-anchor="end" fill="#102a43">Selective C&lt;75% (10s tax)</text>
+  <text x="1086.5" y="235.6" font-size="10" font-weight="bold" fill="#102a43">82.36</text>
+  <rect x="785.0" y="259.1" width="307.3" height="22.5" fill="#d97706" opacity="0.88"/>
+  <text x="777" y="274.4" font-size="10.5" text-anchor="end" fill="#102a43">Selective C&lt;75% (5s tax)</text>
+  <text x="1097.3" y="274.4" font-size="10" font-weight="bold" fill="#102a43">85.37</text>
+  <rect x="785.0" y="297.9" width="315.3" height="22.5" fill="#486581" opacity="0.88"/>
+  <text x="777" y="313.1" font-size="10.5" text-anchor="end" fill="#102a43">Uniform stop at 75s (baseline)</text>
+  <text x="1105.3" y="313.1" font-size="10" font-weight="bold" fill="#102a43">87.59</text>
+  <rect x="785.0" y="336.6" width="320.0" height="22.5" fill="#0b6e4f" opacity="0.88"/>
+  <text x="777" y="351.9" font-size="10.5" text-anchor="end" fill="#102a43">Next-step tap 20-65% (2s tax)</text>
+  <text x="1110.0" y="351.9" font-size="10" font-weight="bold" fill="#102a43">88.90</text>
+  <rect x="785.0" y="375.4" width="324.6" height="22.5" fill="#1f4e78" opacity="0.88"/>
+  <text x="777" y="390.6" font-size="10.5" text-anchor="end" fill="#102a43">Greedy true lift (0s tax)</text>
+  <text x="1114.6" y="390.6" font-size="10" font-weight="bold" fill="#102a43">90.18</text>
+  <text x="36" y="466" font-size="10.5" fill="#627d98">Source: prospective_power_curve.csv (3,000 Monte Carlo runs) &amp; prospective_budget_sim.csv (2,000 70-item 3,600s sessions).</text>
+</svg><figcaption>Figure 4: Prospective Checkpoint Power and Fixed-Budget UI-Tax Simulation</figcaption></figure>
+<hr/>
+<h2>7. Summary of Limitations</h2>
+<p>Four open constraints bound the interpretation of this study: (1) all fitted curves describe the <code>82.79%</code> attempted item pool, while heavy skipping below <code>60%</code> prevents definitive policy claims over unattempted problems; (2) consistent Brier gains across all eight profiles coexist with aggregate <code>+4/−1</code> mark intervals spanning zero (<code>+25</code> <code>[−21, +73]</code>); (3) external problem origins, cross-profile item deduplication beyond local numbering, and pre-solution skip timestamps remain unverified in the underlying CSVs; and (4) adjusted consecutive gaps remain statistically inconclusive (<code>max |z| = 1.81</code>), leaving the <code>+60 s</code> stopping hypothesis strictly proposed until prospective trials run and any cross-domain transfer untested.</p>
+<hr/>
+<h2>Acknowledgments</h2>
+<p>AI assistance was used for Python statistical implementation, independent verification scripts, SVG plotting helpers, and manuscript copy editing; the author owns the research questions, data compilation, and interpretation.</p>
+<hr/>
+<h2>References</h2>
+<ol>
+<li>Ackerman, R. (2014). The diminishing criterion model for metacognitive regulation of time investment. <em>Journal of Experimental Psychology: General</em>. DOI: <code>10.1037/a0035098</code>.</li>
+<li>Ackerman, R., &amp; Thompson, V. A. (2017). Meta-reasoning: Monitoring and control of thinking and reasoning. <em>Trends in Cognitive Sciences</em>. DOI: <code>10.1016/j.tics.2017.05.004</code>.</li>
+<li>Callaway, F., van Opheusden, B., Gul, S., Das, P., Krueger, P. M., Griffiths, T. L., &amp; Lieder, F. (2022). Rational use of cognitive resources in human planning. <em>Nature Human Behaviour</em>, 6(8), 1112–1125. DOI: <code>10.1038/s41562-022-01332-8</code>.</li>
+<li>Charnov, E. L. (1976). Optimal foraging, the marginal value theorem. <em>Theoretical Population Biology</em>, 9(2), 129–136. DOI: <code>10.1016/0040-5809(76)90040-X</code>.</li>
+<li>Damani, M., Shenfeld, I., Peng, A., Bobu, A., &amp; Andreas, J. (2025). Learning how hard to think: Input-adaptive allocation of LM computation. <em>ICLR 2025</em>. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/file/ff414825df833edb8b1839e3d5d495e9-Paper-Conference.pdf">Paper</a>.</li>
+<li>Desender, K., Boldt, A., &amp; Yeung, N. (2018). Subjective confidence predicts information seeking in decision making. <em>Psychological Science</em>. DOI: <code>10.1177/0956797617744771</code>.</li>
+<li>Koriat, A., &amp; Bjork, R. A. (2005). Illusions of competence in monitoring one&#x27;s knowledge during study. <em>JEP: LMC</em>, 31(2), 187–194. DOI: <code>10.1037/0278-7393.31.2.187</code>.</li>
+<li>Koriat, A., &amp; Bjork, R. A. (2006). Illusions of competence during study can be remedied by manipulations that enhance learners’ sensitivity to retrieval conditions at test. <em>Memory &amp; Cognition</em>, 34(5), 959–972. DOI: <code>10.3758/bf03193244</code>.</li>
+<li>Koriat, A., &amp; Goldsmith, M. (1996). Monitoring and control processes in the strategic regulation of memory accuracy. <em>Psychological Review</em>, 103(3), 490–517. DOI: <code>10.1037/0033-295X.103.3.490</code>.</li>
+<li>Manski, C. F. (1990). Nonparametric bounds on treatment effects. <em>The American Economic Review</em>, 80(2), 319–323. <a href="https://ideas.repec.org/a/aea/aecrev/v80y1990i2p319-23.html">Bibliographic record</a>.</li>
+<li>Metcalfe, J., &amp; Kornell, N. (2005). A region of proximal learning model of study time allocation. <em>Journal of Memory and Language</em>. DOI: <code>10.1016/j.jml.2004.12.001</code>.</li>
+<li>Payne, S. J., &amp; Duggan, G. B. (2011). Giving up problem solving. <em>Memory &amp; Cognition</em>. DOI: <code>10.3758/s13421-010-0068-6</code>.</li>
+<li>Russek, E. M., Acosta-Kane, D., van Opheusden, B., Mattar, M. G., &amp; Griffiths, T. L. (2025). Time spent thinking in online chess reflects the value of computation. <em>Cognitive Science</em>, 49(10), e70119. DOI: <code>10.1111/cogs.70119</code>.</li>
+<li>Snell, C., Lee, J., Xu, K., &amp; Kumar, A. (2024). Scaling LLM test-time compute optimally can be more effective than scaling model parameters. <code>arXiv:2408.03314</code>.</li>
+<li>Thompson, V. A., Prowse Turner, J. A., &amp; Pennycook, G. (2011). Intuition, reason, and metacognition. <em>Cognitive Psychology</em>, 63(3), 107–140. DOI: <code>10.1016/j.cogpsych.2011.06.001</code>.</li>
+<li>Van Calster, B., &amp; Vickers, A. J. (2015). Calibration of risk prediction models: Impact on decision-analytic performance. <em>Medical Decision Making</em>, 35(2), 162–169. DOI: <code>10.1177/0272989X14547233</code>.</li>
+<li>Weitzman, M. L. (1979). Optimal search for the best alternative. <em>Econometrica</em>, 47(3), 641–654. DOI: <code>10.2307/1910408</code>.</li>
+<li>Zadrozny, B., &amp; Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. <em>Proceedings of ACM SIGKDD &#x27;02</em>. DOI: <code>10.1145/775047.775151</code>.</li>
+</ol>
+</body>
+</html>
