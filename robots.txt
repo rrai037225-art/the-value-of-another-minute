@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rrai037225-art.github.io/the-value-of-another-minute/sitemap.xml

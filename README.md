@@ -4,6 +4,8 @@ An offline calculator, practice log, statistical analysis pipeline, and research
 
 [Paper (HTML)](https://rrai037225-art.github.io/the-value-of-another-minute/paper/) · [Paper (PDF)](https://rrai037225-art.github.io/the-value-of-another-minute/paper/MANUSCRIPT.pdf) · [Zenodo DOI (`10.5281/zenodo.25225767`)](https://doi.org/10.5281/zenodo.25225767) · [Substack Essay](https://utkarsh0372.substack.com/p/would-you-spend-another-minute-on) · [Interactive Calculator](https://rrai037225-art.github.io/the-value-of-another-minute/) · [Practice Log](https://rrai037225-art.github.io/the-value-of-another-minute/Practice.html)
 
+![Adaptation horizon curves and penalty-threshold score stability](research/figures/fig2_adaptation_learning_curves.svg)
+
 ---
 
 ## One answer, three scoring rules
