@@ -176,5 +176,5 @@ AI assistance was used for Python statistical implementation, independent verifi
 14. Snell, C., Lee, J., Xu, K., & Kumar, A. (2024). Scaling LLM test-time compute optimally can be more effective than scaling model parameters. `arXiv:2408.03314`.
 15. Thompson, V. A., Prowse Turner, J. A., & Pennycook, G. (2011). Intuition, reason, and metacognition. *Cognitive Psychology*, 63(3), 107–140. DOI: `10.1016/j.cogpsych.2011.06.001`.
 16. Van Calster, B., & Vickers, A. J. (2015). Calibration of risk prediction models: Impact on decision-analytic performance. *Medical Decision Making*, 35(2), 162–169. DOI: `10.1177/0272989X14547233`.
-17. Weitzman, M. L. (1979). Optimal search for the best alternative. *Econometrica*, 47(3), 641–654. DOI: `10.2307/1910408`.
+17. Weitzman, M. L. (1979). Optimal search for the best alternative. *Econometrica*, 47(3), 641–654. DOI: `10.2307/1910412`.
 18. Zadrozny, B., & Elkan, C. (2002). Transforming classifier scores into accurate multiclass probability estimates. *Proceedings of ACM SIGKDD '02*. DOI: `10.1145/775047.775151`.
