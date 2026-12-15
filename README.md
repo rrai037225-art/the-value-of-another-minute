@@ -2,7 +2,7 @@
 
 An offline calculator, practice log, statistical analysis pipeline, and research note on deciding when to answer, skip, or spend another minute under negative marking.
 
-[Paper (PDF)](paper/MANUSCRIPT.pdf) · [Paper (HTML)](paper/index.html) · [Essay on Substack](https://utkarsh0372.substack.com/p/would-you-spend-another-minute-on) · [Interactive Calculator](index.html) · [Practice Log](Practice.html)
+[Paper (HTML)](https://rrai037225-art.github.io/the-value-of-another-minute/paper/) · [Paper (PDF)](https://rrai037225-art.github.io/the-value-of-another-minute/paper/MANUSCRIPT.pdf) · [Zenodo DOI (`10.5281/zenodo.25225767`)](https://doi.org/10.5281/zenodo.25225767) · [Substack Essay](https://utkarsh0372.substack.com/p/would-you-spend-another-minute-on) · [Interactive Calculator](https://rrai037225-art.github.io/the-value-of-another-minute/) · [Practice Log](https://rrai037225-art.github.io/the-value-of-another-minute/Practice.html)
 
 ---
 
@@ -48,4 +48,4 @@ Raw practice logs from individual students are kept private and are not part of 
 
 Only aggregate statistics and anonymised model summaries are published here; keep real answer sheets, student identifiers, and raw logs out of public issues and pull requests. All prospective checkpoint results in Section 6 are simulation calculations for experimental planning, not empirical human trials.
 
-Maintained by [Utkarsh Rai](https://github.com/rrai037225-art). I used AI assistance for statistical implementation, verification checks, and manuscript editing.
+Maintained by [Utkarsh Rai](https://github.com/rrai037225-art) ([ORCID `0009-0007-0251-7790`](https://orcid.org/0009-0007-0251-7790) · [LinkedIn](https://www.linkedin.com/in/utkarsh-rai-08b8a7379/) · [Substack](https://utkarsh0372.substack.com)). Archived on [Zenodo (`v1.0.0`, DOI `10.5281/zenodo.25225767`)](https://doi.org/10.5281/zenodo.25225767). AI assistance was used for statistical implementation, verification checks, and manuscript editing.
