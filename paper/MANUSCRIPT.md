@@ -154,7 +154,7 @@ Four open constraints bound the interpretation of this study: (1) all fitted cur
 
 ## Acknowledgments
 
-AI assistance was used for Python statistical implementation, independent verification scripts, SVG plotting helpers, and manuscript copy editing; the author owns the research questions, data compilation, and interpretation.
+Utkarsh Rai formulated the research questions, compiled the dataset, and owns all analytical choices and interpretation; AI coding and editing assistance was used for Python implementation, verification checks, plotting helpers, and manuscript copy editing.
 
 ---
 
